@@ -1,7 +1,7 @@
 {
  "files": {
   "index.html": {
-   "current": 25,
+   "current": 26,
    "versions": [
     {
      "v": 1,
@@ -235,6 +235,15 @@
      "note": "Glass fixes: summary rows are no longer see-through, so the red swipe-to-remove button behind each row stops showing at its right end; the warm background glows (amber in dark, petrol in light, green at the bottom) are removed, leaving only a faint cool blue glow on the right. TAF v1.28, LOOME v1.9, Vessels v1.17 unchanged. Rollback switch unchanged (data-wd-style=\"glass\" on <html>).",
      "bytes": 4539216,
      "sha": "cca8674516bf8f4fc9d340477f6f3853d860ae609142237bbfe2c4dec2977b1d"
+    },
+    {
+     "v": 26,
+     "label": "1.26",
+     "file": "versions/index.v26.html",
+     "archived": "2026-12-02",
+     "note": "TAF Timeline v1.29: minima.js updated to AIRAC 06/2026 (26 Nov 2026) with the 2027 AIRAC dates, and AIP AIRAC SUP 52/2026 applied (LPV-only procedures removed, restricted LPV lines replaced by the LNAV/VNAV or LNAV minima on the same chart, eight approaches added where they are now the best for their runway end); new always-visible \"Minima valid until DD.MM.YYYY\" line, green, amber from 10 days before, red once passed (a published AIP change is shown in green); light theme ETA time readable. Vessels v1.18: new station Grip Indre (63.2333 / 7.6833). LOOME v1.9 unchanged.",
+     "bytes": 4540256,
+     "sha": "dfa902f77fa19aebd0e573f8651284613b742235bf77292961291b4bb1faca05"
     }
    ]
   }

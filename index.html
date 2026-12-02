@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="page-version" content="1.25">
+<meta name="page-version" content="1.26">
 <meta name="loome-version" content="1.9">
 <title>WeatherDashboard</title>
 <meta name="description" content="TAF timeline and LOOME Night Ops side by side.">
@@ -218,6 +218,8 @@ html[data-wd-theme=light] #taf-root .pill[style*="background:#e8a020"],html[data
 html[data-wd-theme=light] #taf-root .hres[style*="color:#e8a020"],html[data-wd-theme=light] #taf-root .st[style*="color:#e8a020"]{color:#8a5700!important}
 html[data-wd-theme=light] #taf-root .pill[style*="background:#e5484d"],html[data-wd-theme=light] #taf-root .pill[style*="background: rgb(229, 72, 77)"],html[data-wd-theme=light] #taf-root .mg[style*="background:#e5484d"],html[data-wd-theme=light] #taf-root .mg[style*="background: rgb(229, 72, 77)"],html[data-wd-theme=light] #taf-root .sbd[style*="background:#e5484d"],html[data-wd-theme=light] #taf-root .sbd[style*="background: rgb(229, 72, 77)"],html[data-wd-theme=light] #taf-root .vbadge[style*="background:#e5484d"],html[data-wd-theme=light] #taf-root .vbadge[style*="background: rgb(229, 72, 77)"],html[data-wd-theme=light] #taf-root .apbtn[style*="background:#e5484d"],html[data-wd-theme=light] #taf-root .apbtn[style*="background: rgb(229, 72, 77)"]{background:#fbe1e1!important;color:#8e1c1c!important;box-shadow:inset 0 0 0 1px #8e1c1c33}
 html[data-wd-theme=light] #taf-root .hres[style*="color:#e5484d"],html[data-wd-theme=light] #taf-root .st[style*="color:#e5484d"]{color:#b42318!important}
+html[data-wd-theme=light] #taf-root .frow.eta .fval{color:#0f1419}
+html[data-wd-theme=light] #taf-root .minnote.v-ok{color:#1b6b2a} html[data-wd-theme=light] #taf-root .minnote.v-soon{color:#8a5700} html[data-wd-theme=light] #taf-root .minnote.v-out{color:#b42318}
 
 html[data-wd-theme=light] #loome-root{--bg:#f3f4f6;--surface:#fff;--surface2:#f0f2f5;--line:#cfd5de;--text:#0f1419;--dim:#454f5e;--faint:#6b7585;--amber:#27535c;--blue:#1c64a8;--good:#1b7a3a;--bad:#b42318;background-image:none;color-scheme:light}
 html[data-wd-theme=light] #loome-root button.on,html[data-wd-theme=light] #loome-root .a-big{background:#e8a020;border-color:#e8a020;color:#14100a}
@@ -569,6 +571,7 @@ html[data-wd-theme=light] #loome-root .a-scrub .a-time{text-shadow:none}
 #taf-root .grid2 input{width:100%}
 #taf-root .minnote{font-size:10.5px;color:var(--muted);margin:-4px 2px 10px}
 #taf-root .minnote.stale{color:var(--amber)}
+#taf-root .minnote.v-ok{color:#3fb950} #taf-root .minnote.v-soon{color:#e8a020} #taf-root .minnote.v-out{color:#e5484d}
 #taf-root .warnico{display:inline-block;vertical-align:-3px;margin-left:5px;cursor:pointer;flex:none}
 #taf-root .legend .warnico{margin-left:0;margin-right:5px}
 
@@ -972,7 +975,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
 </head>
 <body>
 <div class="wd" id="wd" data-tab="taf">
-<header class="wd-top"><span class="wd-name" title="WeatherDashboard 1.25 (frosted glass) with TAF Timeline v1.28, LOOME Night Ops v1.9 and Vessels v1.17">Weather<b>Dashboard</b><span class="wd-v">v1.25</span></span><span class="wd-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><button class="wd-sw" id="wdTheme" role="switch" aria-checked="true" aria-label="Dark theme" title="Light or dark theme"><span></span></button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></header>
+<header class="wd-top"><span class="wd-name" title="WeatherDashboard 1.26 (frosted glass) with TAF Timeline v1.29, LOOME Night Ops v1.9 and Vessels v1.18">Weather<b>Dashboard</b><span class="wd-v">v1.26</span></span><span class="wd-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><button class="wd-sw" id="wdTheme" role="switch" aria-checked="true" aria-label="Dark theme" title="Light or dark theme"><span></span></button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></header>
 <div class="wd-tabs" role="tablist" aria-label="Apps"><button role="tab" data-tab="taf" aria-controls="pane-taf" aria-selected="true">TAF Timeline</button><button role="tab" data-tab="loome" aria-controls="pane-loome" aria-selected="false" tabindex="-1">LOOME Night Ops</button><button role="tab" data-tab="ves" aria-controls="pane-ves" aria-selected="false" tabindex="-1">Vessels</button></div>
 <section class="wd-pane" id="pane-taf" role="tabpanel" aria-label="TAF Timeline"><div class="wd-scroll" id="scroll-taf"><div id="taf-root">
 
@@ -991,7 +994,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
   <div class="advline">Advisory only. <a href="#" id="advLink">See Settings.</a></div>
   <div class="modesw-row"><div class="modesw" id="rulesSw" role="radiogroup" aria-label="Flight rules"><button role="radio" data-rules="ifr" aria-checked="true">IFR</button><button role="radio" data-rules="day" aria-checked="false">VFR DAY</button><button role="radio" data-rules="police" aria-checked="false">VFR NIGHT<br>POLICE</button><button role="radio" data-rules="mpt" aria-checked="false">VFR NIGHT<br>MPT</button></div><button class="vjump" data-jump="ves" title="Go to Vessel Information and map">VESSELS<br>↓</button></div>
   <div class="warn bad" id="minMissing" hidden></div>
-  <div class="minnote stale airacwarn" id="airacWarn" hidden></div>
+  <div class="minnote airacwarn" id="airacWarn" hidden></div>
 
   <section class="flight" aria-label="Flight times">
     <div class="tz" id="tz"></div>
@@ -1015,7 +1018,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
     </div>
   </div>
 
-  <div class="version">TAF Timeline v1.28</div>
+  <div class="version">TAF Timeline v1.29</div>
 </div>
 
 <div class="wrap" id="editView" hidden>
@@ -2922,29 +2925,36 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
   const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
   const fmtD = s => { const [y, m, d] = s.split('-'); return d + ' ' + MONTHS[+m - 1] + ' ' + y; };
   const dayMs = s => Date.parse(s + 'T00:00:00Z');
+  const fmtDot = s => { const [y, m, d] = s.split('-'); return d + '.' + m + '.' + y; };
   // Is the data in minima.js still the edition in force? Dates come from Avinor's AIRAC plan (may change).
+  // Valid until = the first AIRAC date after the edition in minima.js. Green; amber from 10 days before; red once it has passed.
+  // A published AIP change is only information (green): the new data can only be loaded on the day it takes effect.
   function airacStatus() {
     const list = (AERO_DATA.airacList || []).slice().sort((x, y) => (x.e < y.e ? -1 : 1));
-    if (!list.length) return { text: 'AIRAC dates are not in minima.js, so the data age cannot be checked.', warn: false };
+    if (!list.length) return { text: 'AIRAC dates are not in minima.js, so the data age cannot be checked.', lvl: 'soon', top: 'Minima: AIRAC dates missing in minima.js.' };
     const now = Date.now(), ed = AERO_DATA.airac;
-    const cur = list.filter(x => dayMs(x.e) <= now).pop();
-    const next = list.find(x => dayMs(x.e) > now);
-    if (cur && cur.e > ed) return { text: 'AIP changed ' + fmtD(cur.e) + ' (AMDT ' + cur.a + '). These minima are from AIRAC ' + ed + ' and may be out of date. Replace minima.js.', short: 'AIP changed ' + fmtD(cur.e) + '. Minima may be out of date: replace minima.js.', warn: true };
-    if (next && now >= dayMs(next.p)) return { text: 'AIP change ' + fmtD(next.e) + ' (AMDT ' + next.a + ') was published ' + fmtD(next.p) + '. Update minima.js before it takes effect.', short: 'AIP change ' + fmtD(next.e) + ' is published. Update minima.js before it takes effect.', warn: true };
-    if (next) return { text: 'Current. Next AIP change ' + fmtD(next.e) + ', published ' + fmtD(next.p) + ' (Avinor plan, may change).', warn: false };
-    return { text: 'Current as far as the AIRAC list goes. It has no later date, so it needs updating.', warn: false };
+    const end = list.find(x => x.e > ed);
+    if (!end) return { text: 'Current as far as the AIRAC list goes. It has no later date, so it needs updating.', lvl: 'soon', top: 'Minima AIRAC ' + ed + ': no later AIRAC date in minima.js.' };
+    const endMs = dayMs(end.e), valid = 'Minima valid until ' + fmtDot(end.e);
+    if (now >= endMs) return { text: 'AIP changed ' + fmtD(end.e) + ' (AMDT ' + end.a + '). These minima are from AIRAC ' + ed + ' and are out of date. Replace minima.js.', lvl: 'out', top: valid + '. Out of date: replace minima.js.' };
+    const left = Math.ceil((endMs - now) / 864e5);
+    const lvl = now >= endMs - 10 * 864e5 ? 'soon' : 'ok';
+    const top = valid + (lvl === 'soon' ? ' (' + left + (left === 1 ? ' day)' : ' days)') : '');
+    if (now >= dayMs(end.p)) return { text: 'AIP change ' + fmtD(end.e) + ' (AMDT ' + end.a + ') was published ' + fmtD(end.p) + '. Update minima.js when it takes effect.', lvl, top };
+    return { text: 'Current. Next AIP change ' + fmtD(end.e) + ', published ' + fmtD(end.p) + ' (Avinor plan, may change).', lvl, top };
   }
   function renderMinNote() {
     $('minMissing').hidden = !(dataMissing || dataSchemaBad);
     $('minMissing').textContent = dataMissing ? 'minima.js did not load, so there are no approach minima or MSA. Check that minima.js is in the repo next to index.html.' : 'minima.js is not the version this page expects. Replace it with the matching file.';
     const el = $('minNote'), el2 = $('airacNote'), wa = $('airacWarn');
     if (dataMissing) { el.textContent = 'No approach minima loaded.'; el.className = 'minnote stale'; el2.textContent = ''; wa.hidden = true; return; }
-    el.textContent = 'Approach minima and MSA: AIP, AIRAC ' + AERO_DATA.airac + ' (DH floor 200 ft, RVR by DH and approach lights, highest MSA).';
+    const sup = (AERO_DATA.sup || []).length ? ', incl. ' + AERO_DATA.sup.join(', ') : '';
+    el.textContent = 'Approach minima and MSA: AIP, AIRAC ' + AERO_DATA.airac + sup + ' (DH floor 200 ft, RVR by DH and approach lights, highest MSA).';
     el.className = 'minnote';
     const st = airacStatus();
     el2.textContent = st.text;
-    el2.className = 'minnote' + (st.warn ? ' stale' : '');
-    wa.hidden = !st.warn; wa.textContent = st.warn ? st.short : '';
+    el2.className = 'minnote v-' + st.lvl;
+    wa.hidden = false; wa.textContent = st.top; wa.className = 'minnote airacwarn v-' + st.lvl;
   }
   window.__airac = airacStatus;
   function renderLegend() {
@@ -5332,7 +5342,7 @@ init();
     { n: 'Holmengrå', la: 60.85, lo: 4.4316 }, { n: 'Fedje vest', la: 60.7667, lo: 4.465 },
     { n: 'Skudefjorden', la: 59.033, lo: 5.167 }, { n: 'Crew Change Bergen', la: 60.22883, lo: 4.51117 },
     { n: 'Ona Pilotboarding', la: 62.933, lo: 6.45 }, { n: 'Fruholmen', la: 71.092, lo: 23.45 },
-    { n: 'Crew Change Hammerfest', la: 71.1505, lo: 23.07967 }, { n: 'Grip Ytre', la: 63.25, lo: 7.5983 }];
+    { n: 'Crew Change Hammerfest', la: 71.1505, lo: 23.07967 }, { n: 'Grip Ytre', la: 63.25, lo: 7.5983 }, { n: 'Grip Indre', la: 63.2333, lo: 7.6833 }];
   // Destination → station (port name or UN/LOCODE, spaces/hyphens ignored)
   var DEST_MAP = [
     { re: /MONGSTAD|NOMON/, st: 0, port: 'Mongstad' },          // → Holmengrå
