@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="page-version" content="1.26">
+<meta name="page-version" content="1.27">
 <meta name="loome-version" content="1.9">
 <title>WeatherDashboard</title>
 <meta name="description" content="TAF timeline and LOOME Night Ops side by side.">
@@ -975,7 +975,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
 </head>
 <body>
 <div class="wd" id="wd" data-tab="taf">
-<header class="wd-top"><span class="wd-name" title="WeatherDashboard 1.26 (frosted glass) with TAF Timeline v1.29, LOOME Night Ops v1.9 and Vessels v1.18">Weather<b>Dashboard</b><span class="wd-v">v1.26</span></span><span class="wd-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><button class="wd-sw" id="wdTheme" role="switch" aria-checked="true" aria-label="Dark theme" title="Light or dark theme"><span></span></button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></header>
+<header class="wd-top"><span class="wd-name" title="WeatherDashboard 1.27 (frosted glass) with TAF Timeline v1.30, LOOME Night Ops v1.9 and Vessels v1.18">Weather<b>Dashboard</b><span class="wd-v">v1.27</span></span><span class="wd-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><button class="wd-sw" id="wdTheme" role="switch" aria-checked="true" aria-label="Dark theme" title="Light or dark theme"><span></span></button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></header>
 <div class="wd-tabs" role="tablist" aria-label="Apps"><button role="tab" data-tab="taf" aria-controls="pane-taf" aria-selected="true">TAF Timeline</button><button role="tab" data-tab="loome" aria-controls="pane-loome" aria-selected="false" tabindex="-1">LOOME Night Ops</button><button role="tab" data-tab="ves" aria-controls="pane-ves" aria-selected="false" tabindex="-1">Vessels</button></div>
 <section class="wd-pane" id="pane-taf" role="tabpanel" aria-label="TAF Timeline"><div class="wd-scroll" id="scroll-taf"><div id="taf-root">
 
@@ -1018,7 +1018,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
     </div>
   </div>
 
-  <div class="version">TAF Timeline v1.29</div>
+  <div class="version">TAF Timeline v1.30</div>
 </div>
 
 <div class="wrap" id="editView" hidden>
@@ -1147,6 +1147,16 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
   const RE_CLOUD = /^(FEW|SCT|BKN|OVC)(\d{3})(CB|TCU|\/\/\/)?$/;
   const RE_VV = /^VV(\d{3}|\/\/\/)$/;
   const RE_WX = /^(\+|-|VC)?(MI|BC|PR|DR|BL|SH|TS|FZ)?((DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|PO|SQ|FC|SS|DS)+)$|^(\+|-)?(TS|SH)$/;
+  // OM 8.1.8.3.5-6 (Amdt 33): groups the commander may disregard. PROB30/40 TEMPO: always. TEMPO, PROB30, PROB40: only when
+  // ALL their weather is transient/showery (SH, TS, also VCSH/VCTS; SQ, FC, GR, GS). Persistent weather or no weather code: counts.
+  const isWxTok = t => RE_WX.test(t) || /^VC(SH|TS)$/.test(t);
+  const isTransientWx = t => /^(\+|-|VC)?(TS|SH)/.test(t) || /^(\+|-|VC)?(SQ|FC|GR|GS)$/.test(t);
+  function canDisc(g) {
+    if (g.kind === 'PROBTEMPO') return true;
+    if (g.kind !== 'TEMPO' && g.kind !== 'PROB') return false;
+    const wx = g.tokens.filter(isWxTok);
+    return wx.length > 0 && wx.every(isTransientWx);
+  }
 
   // Parse a list of tokens into the elements they specify (only those present).
   function parseElements(tokens) {
@@ -1358,7 +1368,7 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
     }
 
     // base timeline: segments [{from,to,states:[...] , src}]
-    for (const g of groups) g.el = parseElements(g.tokens);
+    for (const g of groups) { g.el = parseElements(g.tokens); g.disc = canDisc(g); }
     let state = merge(EMPTY, groups[0].el, groups[0]);
     groups[0].state = state;
     const base = [{ from: valid.from, to: valid.to, states: [{ s: state, src: groups[0] }] }];
@@ -1414,7 +1424,7 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
     if (seg) for (const x of seg.states) out.push({ s: x.s, src: x.src });
     const baseNow = out.length ? out[out.length - 1].s : EMPTY;
     for (const o of taf.overlays) {
-      if (skip && skip.has(o)) continue;   // PROB30 group disregarded by the commander
+      if (skip && skip.has(o)) continue;   // group disregarded by the commander (OM 8.1.8.3.5-6)
       if (t >= o.from && t < o.to) out.push({ s: merge(baseNow, o.el, o), src: o });
     }
     return out;
@@ -1771,7 +1781,7 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
   if (!Array.isArray(groups)) groups = [];
   let offshore = load(LS.off, {});           // { ICAO: true } offshore installation (never two independent approaches)
   const pin = {};                            // icao -> approach id pinned this session
-  const disc = {};                           // icao -> { key: raw TAF, idx: [group indexes] } PROB30 groups disregarded
+  const disc = {};                           // icao -> { key: raw TAF, idx: [group indexes] } groups disregarded
   const wdisc = {};                          // icao -> { key, idx } groups whose wind is ignored (this TAF issue only)
   const ui = { menu: null, edit: null, draft: null, view: 'main', renaming: null, confirmDel: null };
   // Flight times. Flight time starts at 1:00 and counts as set, so one more value (departure or ETA) gives the third.
@@ -2098,11 +2108,11 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
     m.msa = m.msaUser != null ? m.msaUser : m.msaAip;
     const msaNote = m.msaUser != null ? '(your MSA entry)' : m.msaAip != null ? '(AIP MSA ' + ad.m + ' ft, AD elevation ' + ad.e + ' ft)' : '';
     m.cfg = Object.assign({}, cfg, m.msa != null ? { greenCig: m.msa, msaNote } : { msaNote: '' });
-    // PROB30 groups disregarded by the commander apply to this TAF issue only
+    // groups disregarded by the commander apply to this TAF issue only, and only groups that may be disregarded
     m.skip = new Set();
     const dd = disc[id];
     if (dd && (!m.taf || m.taf.error || dd.key !== m.taf.raw)) delete disc[id];
-    if (disc[id]) disc[id].idx.forEach(i => { const g = m.taf.groups[i]; if (g) m.skip.add(g); });
+    if (disc[id]) disc[id].idx.forEach(i => { const g = m.taf.groups[i]; if (g && g.disc) m.skip.add(g); });
     // groups whose wind (tailwind limit, runway preference) is ignored, for the time that wind is in force
     m.wasExpired = tafExpired(m);
     m.windOff = new Set();
@@ -2521,7 +2531,7 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
     const ab = refT(m) != null && m.gridAuto && !m.iso && !m.off ? C.altBelowAt(selGrid(m), gridIndex(m, refT(m))) : null;
     altag.hidden = !ab || !!m.vfr;
     const n = m.skip ? m.skip.size : 0;
-    disctag.hidden = !n; disctag.textContent = n + ' PROB30 disregarded';
+    disctag.hidden = !n; disctag.textContent = n + (n === 1 ? ' group disregarded' : ' groups disregarded');
     const nw = m.windOff ? m.windOff.size : 0;
     windtag.hidden = !nw; windtag.textContent = nw + (nw === 1 ? ' wind ignored' : ' winds ignored');
     // notes under the approach button
@@ -2667,7 +2677,7 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
   function pillHTML(text, m, st, opt) {
     if (opt && tafExpired(m)) return '<div class="pill exp" data-gi="' + opt.gi + '">' + esc(text) + '</div>';   // expired: grey, no colour, no buttons
     const pk = opt ? ' data-act="pick" role="button" tabindex="0" aria-pressed="false"' : '';
-    const btn = (opt && opt.prob30 && m.col ? '<button class="disc" data-act="disc" data-g="' + opt.gi + '">' + (opt.off ? 'Include' : 'Disregard') + '</button>' : '') +
+    const btn = (opt && opt.disc && m.col ? '<button class="disc" data-act="disc" data-g="' + opt.gi + '">' + (opt.off ? 'Include' : 'Disregard') + '</button>' : '') +
       (opt && opt.wind && m.hasMin && !opt.off ? '<button class="disc" data-act="wind" data-g="' + opt.gi + '">' + (opt.wind === 'on' ? 'Use wind' : 'Ignore wind') + '</button>' : '');
     const wtag = opt && opt.wind === 'on' && !opt.off ? '<span class="tag wtag">WIND IGNORED</span>' : '';
     const dg = opt ? ' data-gi="' + opt.gi + '"' : '';
@@ -2697,8 +2707,10 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
       if (m.windOff && m.windOff.has(g)) return 'Wind ignored by you for the time it is in force.';
       if (g.kind === 'BASE') return 'Main forecast, applies unless a later group changes it.';
       if (g.kind === 'FM') return 'FM: these conditions apply from this time.';
-      if (g.kind === 'BECMG') return 'BECMG: the worse of old and new counts until the change period ends.';
-      return g.label.split(' ')[0] + (g.kind === 'PROBTEMPO' ? ' TEMPO' : '') + ': counts in full while it applies' + (g.prob === 30 ? ' (you can disregard it).' : '.');
+      if (g.kind === 'BECMG') return 'BECMG: worse conditions count from the start of the change period, better ones only from its end.';
+      const nm = g.label.split(' ')[0] + (g.kind === 'PROBTEMPO' ? ' TEMPO' : '');
+      if (g.kind === 'PROBTEMPO') return nm + ': counts while it applies unless you disregard it. Improvements never count.';
+      return nm + (g.disc ? ': showers or thunderstorms only, so you can disregard it.' : ': counts while it applies.') + ' Improvements never count.';
     };
     const expd = tafExpired(m);
     let h = expd ? '<div class="hn">This TAF has expired, so nothing is evaluated from it.</div>' : '';
@@ -2786,7 +2798,7 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
         if (!g.state) return;
         // offer "Ignore wind" only on a group that states a wind and where that wind costs a colour; keep it once pressed
         const wind = !g.el.wind || !m.hasMin || m.vfr ? '' : m.windOff.has(g) ? 'on' : (C.windCosts(g.state, noOff) ? 'offer' : '');
-        h += pillHTML(groupText(g, m.taf), m, g.state, { gi, off: m.skip.has(g), prob30: g.prob === 30, wind });
+        h += pillHTML(groupText(g, m.taf), m, g.state, { gi, off: m.skip.has(g), disc: g.disc, wind });
       });
       h += '</div><details class="rawd"><summary>Show raw TAF</summary><div class="raw">' + esc(m.taf.raw) + '</div></details>';
       h += '<details class="rawd"><summary>How this was read</summary><div class="howread">' + howHTML(m) + '</div></details>';
@@ -3396,6 +3408,10 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
       r('Usable as alternate', 'RVR + 400 m and ceiling DH + 200 ft.') +
       r('Tailwind', 'max ' + cfg.maxTw + ' kt, gusts count.') +
       r('Approach', 'the runway with the most headwind, then the lowest minima.') +
+      r('BECMG', 'worse conditions count from the start of the change period, better ones only from its end.') +
+      r('TEMPO, PROB', 'fog, mist, haze, dust and continuous precipitation count. Showers and thunderstorms (also in the vicinity) may be disregarded. Improvements never count.') +
+      r('PROB TEMPO', 'may be disregarded. Improvements never count.') +
+      r('Disregard', 'your choice, per TAF issue. Hazardous weather and other limits still apply (OM 8.1.8.3.5–6).') +
       ['day', 'police', 'mpt'].map(k => { const b = C.VFR_LIMITS[k]; return r(C.VFR_NAME[k], 'red below ' + b[0].vis + ' m or ' + b[0].cig + ' ft, amber below ' + b[1].vis + ' m or ' + b[1].cig + ' ft, yellow below ' + b[2].vis + ' m or ' + b[2].cig + ' ft, green above. Either value triggers the colour. Wind, approach and alternates are not used.'); }).join('');
   }
 

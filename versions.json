@@ -1,7 +1,7 @@
 {
  "files": {
   "index.html": {
-   "current": 26,
+   "current": 27,
    "versions": [
     {
      "v": 1,
@@ -244,6 +244,15 @@
      "note": "TAF Timeline v1.29: minima.js updated to AIRAC 06/2026 (26 Nov 2026) with the 2027 AIRAC dates, and AIP AIRAC SUP 52/2026 applied (LPV-only procedures removed, restricted LPV lines replaced by the LNAV/VNAV or LNAV minima on the same chart, eight approaches added where they are now the best for their runway end); new always-visible \"Minima valid until DD.MM.YYYY\" line, green, amber from 10 days before, red once passed (a published AIP change is shown in green); light theme ETA time readable. Vessels v1.18: new station Grip Indre (63.2333 / 7.6833). LOOME v1.9 unchanged.",
      "bytes": 4540256,
      "sha": "dfa902f77fa19aebd0e573f8651284613b742235bf77292961291b4bb1faca05"
+    },
+    {
+     "v": 27,
+     "label": "1.27",
+     "file": "versions/index.v27.html",
+     "archived": "2026-12-04",
+     "note": "TAF Timeline v1.30: TAF change groups per OM Amendment 33 (8.1.8.3.5-6): Disregard button on PROB30/PROB40 TEMPO (any weather) and on TEMPO, PROB30 and PROB40 groups whose weather is only showers or thunderstorms (SH, TS, also VCSH/VCTS; SQ, FC, GR, GS); a group with persistent weather or no weather code always counts (a plain PROB30 with fog or mist can no longer be disregarded). Tag \"n groups disregarded\"; group notes and Settings > Rules describe BECMG, TEMPO/PROB and PROB TEMPO handling. LOOME v1.9 and Vessels v1.18 unchanged.",
+     "bytes": 4541709,
+     "sha": "dd6f1af4a2bda11da52e37434b9ca224194a77fd4ad6c5689ebcf9fadb464a4b"
     }
    ]
   }
