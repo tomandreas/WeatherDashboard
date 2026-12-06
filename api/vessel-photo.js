@@ -1,4 +1,4 @@
-// /api/vessel-photo — vessel photos for the Vessels section (v1.3)
+// /api/vessel-photo — vessel photos for the Vessels section (v1.4: push to the admin app after each queued photo)
 //   v1.3: personal upload codes (CURATOR_CODES) for partner servers: photo uploads only (not setMmsi); the
 //         name is stored as `by` on the queued item and shown in admin. API note for partners: api/README.md
 //   POST JSON { code, name, mmsi?, listName?, photographer, consent: true, force?, separate?, image: <base64 JPEG> }
@@ -17,6 +17,9 @@
 //   PHOTOS_REPO    owner/repo (default tomandreas/ais-photos)
 //   PENDING_REPO   private owner/repo for photos waiting for approval (default tomandreas/ais-photos-pending)
 //   CURATOR_CODES  optional JSON {"<personal code>": "<name>"}; each code at least 16 characters (shorter ones are ignored)
+//   ADMIN_PUSH_SECRET  same value as the taf-alerts Worker secret; after each queued photo the Worker pushes
+//                  "New photo waiting" to the admin app (v1.4). Missing or failing: the upload still succeeds.
+//   ALERTS_WORKER_URL  default https://taf-alerts.tom-ostrem-airlift-github.workers.dev
 //   AIS_WORKER_URL AIS Worker base URL, used to look up MMSI by name (default the foreflight-ais Worker)
 
 const REPO = process.env.PHOTOS_REPO || 'tomandreas/ais-photos';
@@ -67,7 +70,19 @@ function putPending(path, base64, message) {
     body: JSON.stringify({ message, content: base64 }),
   });
 }
-const QUEUE_DOWN = 'The upload queue is not reachable, so the photo was not saved. Please tell the administrator.';
+// Ask the taf-alerts Worker to push "New photo waiting" to the admin devices. Never throws, gives up after 3 s.
+async function notifyAdmin(text) {
+  const secret = String(process.env.ADMIN_PUSH_SECRET || '').trim();
+  if (!secret) return;
+  const base = (process.env.ALERTS_WORKER_URL || 'https://taf-alerts.tom-ostrem-airlift-github.workers.dev').replace(/\/$/, '');
+  try {
+    const r = await fetch(base + '/admin/notify', { method: 'POST', signal: AbortSignal.timeout(3000),
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Secret': secret },
+      body: JSON.stringify({ title: 'New photo waiting', body: text, url: '/admin.html#pending', tag: 'adm-pending' }) });
+    if (!r.ok) console.error('admin push: HTTP ' + r.status);
+  } catch (e) { console.error('admin push: ' + (e.message || e)); }
+}
+const QUEUE_DOWN ='The upload queue is not reachable, so the photo was not saved. Please tell the administrator.';
 
 // Read-modify-write a JSON file, retrying if someone else changed it in between
 async function updateJson(path, fallback, change, message) {
@@ -203,6 +218,7 @@ export default async function handler(req, res) {
     if (!r1.ok) { console.error('pending image write: HTTP ' + r1.status); throw new Error(QUEUE_DOWN); }
     const r2 = await putPending('pending/' + id + '.json', Buffer.from(JSON.stringify(meta, null, 2) + '\n', 'utf8').toString('base64'), 'Pending photo ' + id + ' (details)');
     if (!r2.ok) { console.error('pending meta write: HTTP ' + r2.status); throw new Error(QUEUE_DOWN); }
+    await notifyAdmin(name + ' (' + mmsi + ') by ' + who.name);
 
     return res.status(200).json({ ok: true, pending: true, id, mmsi, name, credit });
   } catch (e) {

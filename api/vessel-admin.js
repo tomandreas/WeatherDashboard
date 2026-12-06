@@ -11,6 +11,11 @@
 //   pendingImage{ id }                     → { image: base64 JPEG }
 //   approve     { id, credit? }            → publishes it exactly as an upload did before v1.2, then removes it from the queue
 //   reject      { id }                     → deletes it from the queue (permanent)
+//   pushSubscribe   { subscription }       → this device gets "New photo waiting" pushes (via the taf-alerts Worker)
+//   pushUnsubscribe { endpoint }
+//   pushStatus      { endpoint }           → { subscribed }
+//   pushTest        { endpoint }           → one test push to this device
+//   (env ADMIN_PUSH_SECRET = the Worker's secret; ALERTS_WORKER_URL default https://taf-alerts.tom-ostrem-airlift-github.workers.dev)
 //
 // Vercel environment variables: ADMIN_CODE (required), GITHUB_TOKEN (same token as the upload; Contents R/W on both repos),
 // PHOTOS_REPO (default tomandreas/ais-photos), PENDING_REPO (private, default tomandreas/ais-photos-pending)
@@ -162,6 +167,22 @@ async function publish(meta, img, credit) {
   return file;
 }
 
+// ---------- admin push devices (stored by the taf-alerts Worker) ----------
+async function worker(path, body) {
+  const secret = String(process.env.ADMIN_PUSH_SECRET || '').trim();
+  if (!secret) throw new Error('Notifications are not set up on the server (ADMIN_PUSH_SECRET missing)');
+  const base = (process.env.ALERTS_WORKER_URL || 'https://taf-alerts.tom-ostrem-airlift-github.workers.dev').replace(/\/$/, '');
+  let r;
+  try {
+    r = await fetch(base + path, { method: 'POST', signal: AbortSignal.timeout(10000),
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Secret': secret }, body: JSON.stringify(body) });
+  } catch (e) { throw new Error('Notification service not reachable'); }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 403) throw new Error('Notification service refused the server (ADMIN_PUSH_SECRET differs from the Worker)');
+  if (!r.ok) throw new Error('Notification service: ' + (j.error || 'HTTP ' + r.status));
+  return j;
+}
+
 function findVessel(list, b) {
   if (b.mmsi) return list.find(v => String(v.mmsi) === String(b.mmsi));
   return list.find(v => !v.mmsi && norm(v.name) === norm(b.name));
@@ -306,6 +327,18 @@ export default async function handler(req, res) {
         await pendingDelete('pending/' + id + '.json', 'Approved ' + id + ' → ' + file);
         await pendingDelete('pending/' + id + '.jpg', 'Approved ' + id + ' → ' + file + ' (image)');
         return res.status(200).json({ ok: true, file, mmsi: String(meta.mmsi) });
+      }
+
+      case 'pushSubscribe':
+        return res.status(200).json(await worker('/admin/subscribe', { subscription: b.subscription }));
+      case 'pushUnsubscribe':
+        return res.status(200).json(await worker('/admin/unsubscribe', { endpoint: String(b.endpoint || '') }));
+      case 'pushStatus':
+        return res.status(200).json(await worker('/admin/status', { endpoint: String(b.endpoint || '') }));
+      case 'pushTest': {
+        const j = await worker('/admin/notify', { endpoint: String(b.endpoint || ''), title: 'Test notification', body: 'Notifications for new photos work on this device.', url: '/admin.html#pending', tag: 'adm-test' });
+        if (!j.sent) return res.status(400).json({ error: 'This device is not registered any more. Turn notifications off and on again.' });
+        return res.status(200).json({ ok: true });
       }
 
       case 'verify':
