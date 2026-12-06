@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="page-version" content="1.27">
+<meta name="page-version" content="1.28">
 <meta name="loome-version" content="1.9">
 <title>WeatherDashboard</title>
 <meta name="description" content="TAF timeline and LOOME Night Ops side by side.">
@@ -975,7 +975,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
 </head>
 <body>
 <div class="wd" id="wd" data-tab="taf">
-<header class="wd-top"><span class="wd-name" title="WeatherDashboard 1.27 (frosted glass) with TAF Timeline v1.30, LOOME Night Ops v1.9 and Vessels v1.18">Weather<b>Dashboard</b><span class="wd-v">v1.27</span></span><span class="wd-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><button class="wd-sw" id="wdTheme" role="switch" aria-checked="true" aria-label="Dark theme" title="Light or dark theme"><span></span></button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></header>
+<header class="wd-top"><span class="wd-name" title="WeatherDashboard 1.28 (frosted glass) with TAF Timeline v1.31, LOOME Night Ops v1.9 and Vessels v1.18">Weather<b>Dashboard</b><span class="wd-v">v1.28</span></span><span class="wd-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><button class="wd-sw" id="wdTheme" role="switch" aria-checked="true" aria-label="Dark theme" title="Light or dark theme"><span></span></button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></header>
 <div class="wd-tabs" role="tablist" aria-label="Apps"><button role="tab" data-tab="taf" aria-controls="pane-taf" aria-selected="true">TAF Timeline</button><button role="tab" data-tab="loome" aria-controls="pane-loome" aria-selected="false" tabindex="-1">LOOME Night Ops</button><button role="tab" data-tab="ves" aria-controls="pane-ves" aria-selected="false" tabindex="-1">Vessels</button></div>
 <section class="wd-pane" id="pane-taf" role="tabpanel" aria-label="TAF Timeline"><div class="wd-scroll" id="scroll-taf"><div id="taf-root">
 
@@ -1018,7 +1018,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
     </div>
   </div>
 
-  <div class="version">TAF Timeline v1.30</div>
+  <div class="version">TAF Timeline v1.31</div>
 </div>
 
 <div class="wrap" id="editView" hidden>
@@ -1052,7 +1052,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
   <details class="fold">
     <summary>Data and legend</summary>
     <div class="legend" id="legend"></div>
-    <div class="minnote" id="barNote">Top strip: the forecast at that time. Wide bar: the result if your ETA is then. Solid bracket: ETA ±1 h. Dashed bracket: ETA ±2 h for +75kg fuel, starting at departure if that is later.</div>
+    <div class="minnote" id="barNote">Top strip: the forecast at that time. Wide bar: the result if your ETA is then. Solid bracket: ETA ±1 h. Dashed bracket: ETA ±2 h for +75kg fuel, starting at departure if that is later. Amber lines: start and end of civil twilight at the aerodrome (sun 6° below the horizon); day is between them. No line on a day without one (polar night without civil day, midnight sun).</div>
     <div class="minnote" id="minNote"></div>
     <div class="minnote" id="airacNote"></div>
   </details>
@@ -1984,8 +1984,12 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
   $('refresh').addEventListener('click', () => refresh());
 
   // Index for "add by name" and the positions of the aerodromes: NOAA's station list (cached on the device) plus the names
-  // built into minima.js (built-in names win). Positions exist only where NOAA supplied them.
+  // built into minima.js (built-in names win). Positions come from NOAA; FALLBACK_POS fills in Norwegian codes with weather
+  // at MET Norway that NOAA's list lacks (checked 2026-12-06; positions from OurAirports). NOAA wins where it has one.
   let stIndex = [], coords = {}, hasTaf = {};
+  const FALLBACK_POS = { ENJA: [70.9441, -8.6521], ENUH: [59.9362, 10.7365], ENDP: [58.1881, 2.4711], ENQJ: [61.3317, 3.8950],
+    ENQM: [60.5075, 2.0147], ENUB: [65.1101, 6.7894], ENUD: [64.2707, 7.2001], ENUN: [67.0408, 7.0550], ENUS: [65.6997, 7.6508],
+    ENWA: [59.5667, 1.9917], ENWG: [58.8450, 1.7433], ENXW: [59.1650, 2.4867] };
   const isNum = v => typeof v === 'number' && isFinite(v);
   function buildIndex() {
     const map = new Map(), cached = load(LS.stations, null);
@@ -1996,6 +2000,7 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
       hasTaf[s.id] = s.taf !== false;
       if (isNum(s.lat) && isNum(s.lon)) coords[s.id] = { lat: s.lat, lon: s.lon };
     });
+    for (const id of Object.keys(FALLBACK_POS)) if (!coords[id]) coords[id] = { lat: FALLBACK_POS[id][0], lon: FALLBACK_POS[id][1] };
     for (const id of Object.keys(AERO_DATA.ap || {})) map.set(id, { id, name: AERO_DATA.ap[id].n || '', taf: hasTaf[id] !== false });
     stIndex = [...map.values()];
   }
@@ -2233,6 +2238,37 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
     if (inspect[id] != null) return C.groupsAtTime(m.taf, inspect[id], m.skip);
     return [];
   }
+  // Start and end of civil twilight (sun 6° below the horizon) at the aerodrome, inside the time axis: the "day" marks on the strips.
+  // NOAA sunrise equation (about 1 min accuracy). A day with no crossing (polar night without civil day, midnight sun) gives none.
+  const twCache = {};
+  function civilEdges(id) {
+    const c = coords[id]; if (!c || !axis) return [];
+    const key = id + '|' + axis.start + '|' + axis.end;
+    if (twCache[key]) return twCache[key];
+    const R = Math.PI / 180, out = [];
+    const jd = t => t / 864e5 + 2440587.5, ms = j => (j - 2440587.5) * 864e5;
+    const n0 = Math.floor(jd(axis.start) - 2451545) - 1, n1 = Math.ceil(jd(axis.end) - 2451545) + 1;
+    for (let n = n0; n <= n1; n++) {
+      const Js = n - c.lon / 360;
+      const M = (357.5291 + 0.98560028 * Js) % 360;
+      const C = 1.9148 * Math.sin(M * R) + 0.02 * Math.sin(2 * M * R) + 0.0003 * Math.sin(3 * M * R);
+      const L = (M + C + 180 + 102.9372) % 360;
+      const Jt = 2451545 + Js + 0.0053 * Math.sin(M * R) - 0.0069 * Math.sin(2 * L * R);
+      const sd = Math.sin(L * R) * Math.sin(23.4397 * R), cd = Math.cos(Math.asin(sd));
+      const cw = (Math.sin(-6 * R) - Math.sin(c.lat * R) * sd) / (Math.cos(c.lat * R) * cd);
+      if (cw < -1 || cw > 1) continue;
+      const w = Math.acos(cw) / R / 360;
+      for (const t of [ms(Jt - w), ms(Jt + w)]) if (t >= axis.start && t <= axis.end) out.push(t);
+    }
+    for (const k in twCache) if (k.startsWith(id + '|')) delete twCache[k];   // keep only the current axis per aerodrome
+    return (twCache[key] = out);
+  }
+  // amber line with a dark edge on each side, so it shows on every colour including the amber bar
+  function twLine(g, px, y0, h) {
+    g.fillStyle = 'rgba(11,14,20,.7)'; g.fillRect(px - 1, y0, 3, h);
+    g.fillStyle = '#ffc94a'; g.fillRect(px, y0, 1, h);
+  }
+
   function draw(id) {
     const m = model[id]; const cv = document.querySelector('canvas[data-id="' + id + '"]');
     if (!cv || !m) return;
@@ -2277,6 +2313,8 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
       const b = x(m.taf.valid.to);
       if (b < W) g.fillRect(b, yRaw, W - b, yBar + hBar - yRaw);
     }
+    // civil twilight: start and end of "day", across both strips
+    for (const t of civilEdges(id)) twLine(g, Math.round(x(t)), yRaw - 1, yBar + hBar - yRaw + 2);
 
     // axis (local time)
     g.font = '10px "IBM Plex Mono", monospace'; g.textBaseline = 'top';
@@ -2647,6 +2685,7 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
   // The forecast strip of the card (3 px instead of 6 px), same time axis, plus the ETA tick
   function drawSline(cv, m) {
     const sg = m && selGrid(m); if (!sg || !axis) return;
+    const sid = cv.dataset.sid;
     const W = cv.clientWidth; if (!W) return;
     const dpr = window.devicePixelRatio || 1, Hh = 9, yL = 3;
     cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
@@ -2656,6 +2695,7 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
       const r = sg.raw[gridIndex(m, t)];
       g.fillStyle = COLORS[r ? r.cat : -1]; g.fillRect(px, yL, 1, 3);
     }
+    for (const t of civilEdges(sid)) twLine(g, Math.round((t - axis.start) / (axis.end - axis.start) * W), 1, Hh - 2);
     if (refT(m) != null) {
       const x = Math.round((refT(m) - axis.start) / (axis.end - axis.start) * W);
       g.fillStyle = __wdC('#ffffff'); g.fillRect(Math.max(0, x - 1), 0, 2, Hh);
