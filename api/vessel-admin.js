@@ -142,7 +142,7 @@ async function publish(meta, img, credit) {
   let n = (photos[mmsi] || []).reduce((mx, p) => Math.max(mx, fileNo(p.file)), 0) + 1, file = null;
   for (let i = 0; i < 8; i++, n++) {
     const f = mmsi + '-' + n + '.jpg';
-    const r = await putFile(f, img.toString('base64'), 'Add photo ' + f + ' (' + name + ') via WeatherDashboard (approved)');
+    const r = await putFile(f, img.toString('base64'), 'Add photo ' + f + ' (' + name + ') from ' + (meta.by || 'Dashboard') + ', approved');
     if (r.ok) { file = f; break; }
     if (r.status !== 422) throw new Error('GitHub write ' + f + ': HTTP ' + r.status); // 422 = file exists
   }

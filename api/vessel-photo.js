@@ -1,4 +1,6 @@
-// /api/vessel-photo — vessel photos for the Vessels section (v1.2)
+// /api/vessel-photo — vessel photos for the Vessels section (v1.3)
+//   v1.3: personal upload codes (CURATOR_CODES) for partner servers: photo uploads only (not setMmsi); the
+//         name is stored as `by` on the queued item and shown in admin. API note for partners: api/README.md
 //   POST JSON { code, name, mmsi?, listName?, photographer, consent: true, force?, separate?, image: <base64 JPEG> }
 //        → { ok, pending: true, id, mmsi, name, credit }
 //        v1.2: the photo is NOT published. It waits in the private repo PENDING_REPO (pending/<id>.jpg + pending/<id>.json)
@@ -14,6 +16,7 @@
 //   UPLOAD_CODE    the shared upload code (required)
 //   PHOTOS_REPO    owner/repo (default tomandreas/ais-photos)
 //   PENDING_REPO   private owner/repo for photos waiting for approval (default tomandreas/ais-photos-pending)
+//   CURATOR_CODES  optional JSON {"<personal code>": "<name>"}; each code at least 16 characters (shorter ones are ignored)
 //   AIS_WORKER_URL AIS Worker base URL, used to look up MMSI by name (default the foreflight-ais Worker)
 
 const REPO = process.env.PHOTOS_REPO || 'tomandreas/ais-photos';
@@ -102,6 +105,18 @@ function typeLabel(t) {
   if ((t >= 31 && t <= 34) || (t >= 50 && t <= 59) || (t >= 90 && t <= 99)) return 'Service';
   return t ? 'Other' : '';
 }
+// Who is uploading: 'Dashboard' for the shared UPLOAD_CODE, the curator's name for a personal code, else null
+import { timingSafeEqual } from 'node:crypto';
+function same(a, b) { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); }
+function uploader(code) {
+  if (!code) return null;
+  if (same(code, process.env.UPLOAD_CODE)) return { name: 'Dashboard', shared: true };
+  let map = {};
+  try { map = JSON.parse(process.env.CURATOR_CODES || '{}') || {}; } catch (e) { console.error('CURATOR_CODES is not valid JSON'); }
+  for (const [k, v] of Object.entries(map)) if (k.length >= 16 && same(code, k)) return { name: String(v || 'Curator').slice(0, 40), shared: false };
+  return null;
+}
+
 const VALID_MMSI = /^[2-7]\d{8}$/;   // ship station MMSI
 function conflict(res, code, msg, extra) { return res.status(409).json({ error: msg, code, ...(extra || {}) }); }
 
@@ -130,8 +145,10 @@ export default async function handler(req, res) {
   if (!process.env.GITHUB_TOKEN || !process.env.UPLOAD_CODE) return res.status(500).json({ error: 'Upload is not configured on the server' });
   try {
     const b = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-    if (String(b.code || '') !== process.env.UPLOAD_CODE) return res.status(403).json({ error: 'Wrong upload code' });
+    const who = uploader(String(b.code || ''));
+    if (!who) return res.status(403).json({ error: 'Wrong upload code' });
     if (b.action === 'setMmsi') {
+      if (!who.shared) return res.status(403).json({ error: 'This code can only upload photos' });
       const nm = norm(b.name), mm = String(b.mmsi || '').trim();
       if (!VALID_MMSI.test(mm)) return res.status(400).json({ error: 'MMSI must be 9 digits starting with 2–7' });
       const hit = (await ais()).find(r => r.mmsi === mm);
@@ -181,8 +198,8 @@ export default async function handler(req, res) {
 
     // v1.2: queue the photo for approval. Nothing in the public repo changes until it is approved in admin.
     const id = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z') + '-' + mmsi + '-' + Math.random().toString(36).slice(2, 6);
-    const meta = { id, mmsi, name, listName, credit, uploaded: new Date().toISOString(), forced: !!b.force, separate: !!b.separate };
-    const r1 = await putPending('pending/' + id + '.jpg', img.toString('base64'), 'Pending photo ' + id + ' (' + name + ')');
+    const meta = { id, mmsi, name, listName, credit, uploaded: new Date().toISOString(), forced: !!b.force, separate: !!b.separate, by: who.name };
+    const r1 = await putPending('pending/' + id + '.jpg', img.toString('base64'), 'Pending photo ' + id + ' (' + name + ') from ' + who.name);
     if (!r1.ok) { console.error('pending image write: HTTP ' + r1.status); throw new Error(QUEUE_DOWN); }
     const r2 = await putPending('pending/' + id + '.json', Buffer.from(JSON.stringify(meta, null, 2) + '\n', 'utf8').toString('base64'), 'Pending photo ' + id + ' (details)');
     if (!r2.ok) { console.error('pending meta write: HTTP ' + r2.status); throw new Error(QUEUE_DOWN); }

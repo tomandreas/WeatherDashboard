@@ -275,7 +275,7 @@
    ]
   },
   "admin.html": {
-   "current": 2,
+   "current": 3,
    "versions": [
     {
      "v": 1,
@@ -294,6 +294,15 @@
      "note": "Vessel admin 1.1: photo approval. Pending tab with count, banner 'n photos waiting for approval' (checked on sign-in, every 2 min and on return to the page), tab title count, preview, editable credit, Approve and publish / Reject. Narrow-screen header fit.",
      "bytes": 25589,
      "sha": "5c7d068e83f479101aa02df02bcc312a06b0a5a17497e504ff12482936f32319"
+    },
+    {
+     "v": 3,
+     "label": "1.2",
+     "file": "versions/admin.v3.html",
+     "archived": "2026-12-06",
+     "note": "Vessel admin 1.2: Pending shows who uploaded each photo ('by Dashboard' or the partner's name from a personal upload code, CURATOR_CODES).",
+     "bytes": 25664,
+     "sha": "f9a162d17529e465d559b03f3d8e84781d9b9baff9c2cd32f5c8ae6240122268"
     }
    ]
   }

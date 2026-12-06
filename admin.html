@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><meta name="page-version" content="1.1">
+<meta name="robots" content="noindex,nofollow"><meta name="page-version" content="1.2">
 <title>Vessel admin · WeatherDashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -70,7 +70,7 @@ nav .cnt[hidden]{display:none}
 .empty{padding:30px 14px;text-align:center;color:var(--muted)}
 </style></head>
 <body>
-<header><h1>Vessel <b>Admin</b></h1><span class="v">v1.1</span>
+<header><h1>Vessel <b>Admin</b></h1><span class="v">v1.2</span>
   <nav id="nav" hidden><button data-v="pending">Pending<span class="cnt" id="pcnt" hidden></span></button><button data-v="manage" class="on">Manage</button><button data-v="gallery">Gallery</button><button id="logout" title="Sign out">⎋</button></nav></header>
 <div id="pbar" role="status" hidden><span id="ptxt"></span><button class="btn small" id="pgo">Review</button></div>
 <main>
@@ -268,7 +268,7 @@ nav .cnt[hidden]{display:none}
       if (!listed) warn.push('New vessel: it is added to the vessel list when approved');
       return '<div class="card pq" data-id="' + esc(it.id) + '"><div class="im" data-img>Loading photo…</div><div>' +
         '<h3>' + esc(it.name) + '</h3>' +
-        '<div class="meta">MMSI ' + esc(it.mmsi) + ' · uploaded ' + esc(when(it.uploaded)) + (listed ? ' · ' + have + ' photo' + (have === 1 ? '' : 's') + ' already' : '') + '</div>' +
+        '<div class="meta">MMSI ' + esc(it.mmsi) + ' · uploaded ' + esc(when(it.uploaded)) + ' by <b style="color:var(--text)">' + esc(it.by || 'Dashboard') + '</b>' + (listed ? ' · ' + have + ' photo' + (have === 1 ? '' : 's') + ' already' : '') + '</div>' +
         (warn.length ? '<div class="warn">' + warn.map(esc).join('<br>') + '</div>' : '') +
         '<label>Credit (shown under the photo)<input class="pcr" value="' + esc(it.credit || '') + '"></label>' +
         '<div class="acts"><button class="btn small" data-p="approve">Approve and publish</button><button class="btn danger small" data-p="reject">Reject</button></div>' +
