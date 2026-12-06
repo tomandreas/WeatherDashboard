@@ -1,7 +1,7 @@
 {
  "files": {
   "index.html": {
-   "current": 28,
+   "current": 29,
    "versions": [
     {
      "v": 1,
@@ -262,6 +262,38 @@
      "note": "TAF Timeline v1.31: Civil twilight lines: an amber line with a dark edge marks the start and end of civil twilight (sun 6 deg below the horizon) at each aerodrome on the card strips and the thin summary strips (NOAA sun formula, about 1 min accuracy; none on a day without a crossing). Position fallback for 12 Norwegian codes with weather at MET Norway but no NOAA position (ENJA, ENUH, ENDP, ENQJ, ENQM, ENUB, ENUD, ENUN, ENUS, ENWA, ENWG, ENXW). Legend note updated. LOOME v1.9 and Vessels v1.18 unchanged.",
      "bytes": 4544672,
      "sha": "a54d36aac4197ffa2b2b402752f460f55d894913b8e57ffd40c53181e9a83c8c"
+    },
+    {
+     "v": 29,
+     "label": "1.29",
+     "file": "versions/index.v29.html",
+     "archived": "2026-12-06",
+     "note": "Vessels v1.19: uploaded photos wait for approval in admin before they are published (private queue repo ais-photos-pending); upload message 'waiting for approval' and new hint text. Save MMSI unchanged (immediate). TAF Timeline v1.31 and LOOME v1.9 unchanged.",
+     "bytes": 4545049,
+     "sha": "5d2dd9a36acba46b88751c27c5975dd653b105deb251afdbbae5fc8ddde63ac4"
+    }
+   ]
+  },
+  "admin.html": {
+   "current": 2,
+   "versions": [
+    {
+     "v": 1,
+     "label": "1.0",
+     "file": "versions/admin.v1.html",
+     "archived": "2026-12-06",
+     "note": "Vessel admin 1.0: manage vessels and photos, gallery (archived from git at the 1.1 build).",
+     "bytes": 18400,
+     "sha": "e3d95bf439961c43cd5d7c4f56d0913cde69ad7cc86cc600a84dc26d2c9fe4b0"
+    },
+    {
+     "v": 2,
+     "label": "1.1",
+     "file": "versions/admin.v2.html",
+     "archived": "2026-12-06",
+     "note": "Vessel admin 1.1: photo approval. Pending tab with count, banner 'n photos waiting for approval' (checked on sign-in, every 2 min and on return to the page), tab title count, preview, editable credit, Approve and publish / Reject. Narrow-screen header fit.",
+     "bytes": 25589,
+     "sha": "5c7d068e83f479101aa02df02bcc312a06b0a5a17497e504ff12482936f32319"
     }
    ]
   }

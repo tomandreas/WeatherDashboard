@@ -1,16 +1,19 @@
-// /api/vessel-photo — vessel photos for the Vessels section (v1.1)
+// /api/vessel-photo — vessel photos for the Vessels section (v1.2)
 //   POST JSON { code, name, mmsi?, listName?, photographer, consent: true, force?, separate?, image: <base64 JPEG> }
-//        → { ok, mmsi, name, file, credit }
+//        → { ok, pending: true, id, mmsi, name, credit }
+//        v1.2: the photo is NOT published. It waits in the private repo PENDING_REPO (pending/<id>.jpg + pending/<id>.json)
+//        until it is approved in admin.html (api/vessel-admin.js, actions pending/approve/reject).
 //        409 { error, code: 'name_mismatch' | 'not_in_ais' | 'name_exists' | 'mmsi_required', ... } — checks the user must resolve
 //   POST JSON { code, action: 'setMmsi', name, mmsi } → { ok } — link a listed vessel without MMSI to its AIS MMSI
 //   GET ?find=NAME   → { candidates: [{ mmsi, name, type, lastSeen }] } from current AIS data
 //   GET ?types=1     → { types: { mmsi: 'Tanker' | ... } } for the vessels in vessels.json
-// The photo is saved as <MMSI>-<n>.jpg (next free number) and added to photos.json and vessels.json.
+// On approval the photo is saved as <MMSI>-<n>.jpg (next free number) and added to photos.json and vessels.json.
 //
 // Vercel → Settings → Environment Variables:
-//   GITHUB_TOKEN   fine-grained token with Contents: Read and write on the ais-photos repo only (required)
+//   GITHUB_TOKEN   fine-grained token with Contents: Read and write on ais-photos AND ais-photos-pending (required)
 //   UPLOAD_CODE    the shared upload code (required)
 //   PHOTOS_REPO    owner/repo (default tomandreas/ais-photos)
+//   PENDING_REPO   private owner/repo for photos waiting for approval (default tomandreas/ais-photos-pending)
 //   AIS_WORKER_URL AIS Worker base URL, used to look up MMSI by name (default the foreflight-ais Worker)
 
 const REPO = process.env.PHOTOS_REPO || 'tomandreas/ais-photos';
@@ -45,6 +48,23 @@ async function readJson(path, fallback) {
 async function put(path, base64, message, sha) {
   return gh(path, { method: 'PUT', body: JSON.stringify({ message, content: base64, branch: BRANCH, ...(sha ? { sha } : {}) }) });
 }
+
+// Private queue repo. No branch is named, so the repo's default branch is used (also works on a brand-new empty repo).
+const PENDING_REPO = process.env.PENDING_REPO || 'tomandreas/ais-photos-pending';
+function putPending(path, base64, message) {
+  return fetch('https://api.github.com/repos/' + PENDING_REPO + '/contents/' + path, {
+    method: 'PUT',
+    headers: {
+      Authorization: 'Bearer ' + process.env.GITHUB_TOKEN,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'User-Agent': 'WeatherDashboard-vessel-photo',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ message, content: base64 }),
+  });
+}
+const QUEUE_DOWN = 'The upload queue is not reachable, so the photo was not saved. Please tell the administrator.';
 
 // Read-modify-write a JSON file, retrying if someone else changed it in between
 async function updateJson(path, fallback, change, message) {
@@ -157,37 +177,17 @@ export default async function handler(req, res) {
       }
     }
     if (!name) { const v = vessels.find(x => String(x.mmsi) === mmsi); name = v ? v.name : 'MMSI ' + mmsi; }
-
-    // Next free number: start after what photos.json lists, skip any file that already exists
-    const photos = (await readJson('photos.json', {})).data;
-    let n = (photos[mmsi] || []).reduce((mx, p) => Math.max(mx, Number((p.file.match(/-(\d+)\.jpg$/) || [])[1] || 0)), 0) + 1;
-    let file;
-    for (let i = 0; i < 8; i++, n++) {
-      file = mmsi + '-' + n + '.jpg';
-      const r = await put(file, img.toString('base64'), 'Add photo ' + file + ' (' + name + ') via WeatherDashboard');
-      if (r.ok) break;
-      if (r.status !== 422) throw new Error('GitHub write ' + file + ': HTTP ' + r.status); // 422 = file exists
-      file = null;
-    }
-    if (!file) throw new Error('Could not find a free file name, try again');
     const credit = 'Photo: ' + photographer;
 
-    await updateJson('photos.json', {}, d => {
-      const list = d[mmsi] || (d[mmsi] = []);
-      if (!list.some(p => p.file === file)) list.push({ file, credit });
-      return d;
-    }, 'photos.json: add ' + file);
+    // v1.2: queue the photo for approval. Nothing in the public repo changes until it is approved in admin.
+    const id = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z') + '-' + mmsi + '-' + Math.random().toString(36).slice(2, 6);
+    const meta = { id, mmsi, name, listName, credit, uploaded: new Date().toISOString(), forced: !!b.force, separate: !!b.separate };
+    const r1 = await putPending('pending/' + id + '.jpg', img.toString('base64'), 'Pending photo ' + id + ' (' + name + ')');
+    if (!r1.ok) { console.error('pending image write: HTTP ' + r1.status); throw new Error(QUEUE_DOWN); }
+    const r2 = await putPending('pending/' + id + '.json', Buffer.from(JSON.stringify(meta, null, 2) + '\n', 'utf8').toString('base64'), 'Pending photo ' + id + ' (details)');
+    if (!r2.ok) { console.error('pending meta write: HTTP ' + r2.status); throw new Error(QUEUE_DOWN); }
 
-    await updateJson('vessels.json', [], d => {
-      const byM = d.find(x => String(x.mmsi) === mmsi);
-      if (byM) return null;
-      const byN = d.find(x => !x.mmsi && (norm(x.name) === name || (listName && norm(x.name) === listName)));
-      if (byN) { byN.mmsi = mmsi; byN.name = name; } else d.push({ name, mmsi });
-      d.sort((a, c) => a.name.localeCompare(c.name));
-      return d;
-    }, 'vessels.json: ' + name + ' ' + mmsi);
-
-    return res.status(200).json({ ok: true, mmsi, name, file, credit });
+    return res.status(200).json({ ok: true, pending: true, id, mmsi, name, credit });
   } catch (e) {
     return res.status(400).json({ error: String(e.message || e) });
   }

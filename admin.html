@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><meta name="page-version" content="1.0">
+<meta name="robots" content="noindex,nofollow"><meta name="page-version" content="1.1">
 <title>Vessel admin · WeatherDashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -54,10 +54,25 @@ label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mute
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;font-size:12px;z-index:50;max-width:90vw}
 .toast[hidden]{display:none}
 .hint{font-size:11px;color:#566074;margin-top:14px}
+/* v1.1: photo approval */
+nav .cnt{display:inline-block;min-width:18px;margin-left:5px;padding:2px 5px;border-radius:9px;background:var(--bad);color:#fff;font:600 11px/1 var(--mono);vertical-align:2px}
+nav .cnt[hidden]{display:none}
+@media (max-width:480px){header{gap:8px;padding-left:12px;padding-right:12px}header .v{display:none}nav{gap:2px}nav button{padding:8px 7px;font-size:16px}nav .cnt{margin-left:3px}}
+#pbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:1100px;margin:12px auto 0;padding:10px 14px;border:1px solid var(--amber);border-radius:10px;background:rgba(232,160,32,.12);color:var(--amber);font-size:13px}
+#pbar[hidden]{display:none}#pbar b{font-weight:600}#pbar .btn{margin-left:auto}
+.pq{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:14px;padding:14px;margin-bottom:10px}
+@media (max-width:620px){.pq{grid-template-columns:1fr}}
+.pq .im{width:100%;aspect-ratio:4/3;border-radius:6px;background:#000;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;overflow:hidden}
+.pq .im img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
+.pq h3{font:22px/1.1 var(--disp);font-weight:400;letter-spacing:.05em;margin:0 0 4px;overflow-wrap:anywhere}
+.pq .meta{font-size:12px;color:var(--muted);margin-bottom:8px}
+.pq .warn{font-size:12px;color:var(--amber);margin-bottom:8px}
+.empty{padding:30px 14px;text-align:center;color:var(--muted)}
 </style></head>
 <body>
-<header><h1>Vessel <b>Admin</b></h1><span class="v">v1.0</span>
-  <nav id="nav" hidden><button data-v="manage" class="on">Manage</button><button data-v="gallery">Gallery</button><button id="logout" title="Sign out">⎋</button></nav></header>
+<header><h1>Vessel <b>Admin</b></h1><span class="v">v1.1</span>
+  <nav id="nav" hidden><button data-v="pending">Pending<span class="cnt" id="pcnt" hidden></span></button><button data-v="manage" class="on">Manage</button><button data-v="gallery">Gallery</button><button id="logout" title="Sign out">⎋</button></nav></header>
+<div id="pbar" role="status" hidden><span id="ptxt"></span><button class="btn small" id="pgo">Review</button></div>
 <main>
   <div id="login" class="card"><h2>Admin sign-in</h2>
     <div class="row"><input id="code" type="password" placeholder="Admin code" autocomplete="current-password"><button class="btn" id="go">Sign in</button></div>
@@ -77,7 +92,11 @@ label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mute
     <div class="small muted" id="gstat"></div>
     <div class="gal" id="gal" style="margin-top:8px"></div>
   </section>
-  <div class="hint">Changes are saved to the ais-photos repo straight away. They show in the dashboard within 1–2 minutes and in ForeFlight within about 3–8 minutes. Deleting is permanent.</div>
+  <section id="pending" hidden>
+    <div class="small muted" id="pstat" style="margin-bottom:10px"></div>
+    <div id="plist"></div>
+  </section>
+  <div class="hint">Photos uploaded from the dashboard wait under Pending until you approve them; nothing is published before that. Changes are saved to the ais-photos repo straight away. They show in the dashboard within 1–2 minutes and in ForeFlight within about 3–8 minutes. Deleting is permanent.</div>
 </main>
 <div class="toast" id="toast" hidden></div>
 
@@ -103,7 +122,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mute
     code = c; $('lmsg').textContent = 'Checking…'; $('lmsg').className = 'msg';
     call('load').then(function (j) {
       try { sessionStorage.setItem('adm.code', code); } catch (e) {}
-      $('login').hidden = true; $('nav').hidden = false; show('manage'); setData(j);
+      $('login').hidden = true; $('nav').hidden = false; show('manage'); setData(j); startPending();
     }).catch(function (e) { $('lmsg').textContent = e.message; $('lmsg').className = 'msg bad'; code = ''; });
   }
   $('go').onclick = function () { signIn($('code').value.trim()); };
@@ -112,9 +131,10 @@ label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mute
   try { var c0 = sessionStorage.getItem('adm.code'); if (c0) signIn(c0); } catch (e) {}
 
   function show(v) {
-    $('manage').hidden = v !== 'manage'; $('gallery').hidden = v !== 'gallery';
+    $('manage').hidden = v !== 'manage'; $('gallery').hidden = v !== 'gallery'; $('pending').hidden = v !== 'pending';
     [].forEach.call($('nav').querySelectorAll('[data-v]'), function (b) { b.classList.toggle('on', b.dataset.v === v); });
     if (v === 'gallery') renderGallery();
+    if (v === 'pending') { $('pbar').hidden = true; checkPending(); } else setBadge();
   }
   $('nav').onclick = function (e) { var b = e.target.closest('[data-v]'); if (b) show(b.dataset.v); };
 
@@ -205,6 +225,84 @@ label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mute
       var tgt = D.vessels.filter(function (x) { return x.mmsi === mm; })[0];
       if (!confirm('Move ' + file + ' to ' + (tgt ? tgt.name + ' · ' : '') + mm + '?')) return;
       act('movePhoto', { mmsi: v.mmsi, file: file, toMmsi: mm }, 'Photo moved', b);
+    }
+  };
+
+  // ---------- pending photos (v1.1): notification + approve / reject ----------
+  var P = [], pErr = '', imgCache = {}, pTimer = null, baseTitle = document.title;
+  function startPending() {
+    checkPending();
+    clearInterval(pTimer); pTimer = setInterval(checkPending, 120000);   // every 2 minutes while the page is open
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && code) checkPending(); });
+  }
+  function checkPending() {
+    if (!code) return Promise.resolve();
+    return call('pending').then(function (j) { P = j.items || []; pErr = ''; }, function (e) { pErr = e.message; })
+      .then(function () { setBadge(); if (!$('pending').hidden) renderPending(); });
+  }
+  function setBadge() {
+    var n = P.length, c = $('pcnt');
+    c.hidden = !n; c.textContent = n;
+    document.title = (n ? '(' + n + ') ' : '') + baseTitle;
+    var onPending = !$('pending').hidden;
+    $('pbar').hidden = onPending || (!n && !pErr);
+    $('ptxt').innerHTML = pErr ? '<b>Approval queue:</b> ' + esc(pErr)
+      : '<b>' + n + ' photo' + (n === 1 ? '' : 's') + '</b> waiting for approval';
+    $('pgo').hidden = !!pErr;
+  }
+  $('pgo').onclick = function () { show('pending'); window.scrollTo(0, 0); };
+  function when(iso) {
+    var d = new Date(iso); if (isNaN(d)) return '';
+    return d.toLocaleString('en-GB', { timeZone: 'Europe/Oslo', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' LT';
+  }
+  function renderPending() {
+    $('pstat').textContent = pErr ? '' : (P.length ? P.length + ' waiting · oldest first' : '');
+    if (pErr) { $('plist').innerHTML = '<div class="card empty" style="color:var(--bad)">' + esc(pErr) + '</div>'; return; }
+    if (!P.length) { $('plist').innerHTML = '<div class="card empty">No photos waiting for approval.</div>'; return; }
+    $('plist').innerHTML = P.map(function (it) {
+      var listed = D.vessels.filter(function (v) { return String(v.mmsi) === String(it.mmsi); })[0];
+      var have = (D.photos[it.mmsi] || []).length;
+      var warn = [];
+      if (it.forced) warn.push('MMSI was not in AIS at upload ("Upload anyway")');
+      if (it.separate) warn.push('Added as a separate vessel with the same name as an existing one');
+      if (!listed) warn.push('New vessel: it is added to the vessel list when approved');
+      return '<div class="card pq" data-id="' + esc(it.id) + '"><div class="im" data-img>Loading photo…</div><div>' +
+        '<h3>' + esc(it.name) + '</h3>' +
+        '<div class="meta">MMSI ' + esc(it.mmsi) + ' · uploaded ' + esc(when(it.uploaded)) + (listed ? ' · ' + have + ' photo' + (have === 1 ? '' : 's') + ' already' : '') + '</div>' +
+        (warn.length ? '<div class="warn">' + warn.map(esc).join('<br>') + '</div>' : '') +
+        '<label>Credit (shown under the photo)<input class="pcr" value="' + esc(it.credit || '') + '"></label>' +
+        '<div class="acts"><button class="btn small" data-p="approve">Approve and publish</button><button class="btn danger small" data-p="reject">Reject</button></div>' +
+        '</div></div>';
+    }).join('');
+    P.forEach(function (it) { loadImg(it.id); });
+  }
+  function loadImg(id) {
+    var put = function (src) {
+      var box = $('plist').querySelector('[data-id="' + id + '"] [data-img]'); if (!box) return;
+      box.innerHTML = src ? '<img alt="Photo waiting for approval" src="' + src + '">' : 'Photo could not be loaded';
+    };
+    if (imgCache[id]) return put(imgCache[id]);
+    call('pendingImage', { id: id }).then(function (j) { imgCache[id] = 'data:image/jpeg;base64,' + j.image; put(imgCache[id]); }, function () { put(''); });
+  }
+  $('plist').onclick = function (e) {
+    var im = e.target.closest('.im img'); if (im) { var w = window.open(); if (w) { w.document.write('<title>Photo</title><body style="margin:0;background:#000"><img src="' + im.src + '" style="max-width:100%;display:block;margin:auto">'); } return; }
+    var b = e.target.closest('[data-p]'); if (!b) return;
+    var card = b.closest('.pq'), id = card.dataset.id, it = P.filter(function (x) { return x.id === id; })[0]; if (!it) return;
+    var btns = card.querySelectorAll('button');
+    function busy(on) { [].forEach.call(btns, function (x) { x.disabled = on; }); }
+    if (b.dataset.p === 'reject') {
+      if (!confirm('Reject this photo of ' + it.name + '? It is deleted and never published.')) return;
+      busy(true);
+      call('reject', { id: id }).then(function () { delete imgCache[id]; toast('Photo rejected and deleted'); return checkPending(); })
+        .catch(function (e) { busy(false); toast(e.message, true); });
+    } else {
+      var cr = card.querySelector('.pcr').value.trim();
+      if (!cr) return toast('Credit cannot be empty', true);
+      busy(true); b.textContent = 'Publishing…';
+      call('approve', { id: id, credit: cr }).then(function (j) {
+        delete imgCache[id]; toast('Published as ' + j.file + '. Dashboard in 1–2 min, ForeFlight in about 3–8 min.');
+        return reload().then(checkPending);
+      }).catch(function (e) { busy(false); b.textContent = 'Approve and publish'; toast(e.message, true); });
     }
   };
 

@@ -7,8 +7,13 @@
 //   movePhoto   { mmsi, file, toMmsi }     (to another listed vessel; gets the next free number there)
 //   editVessel  { mmsi | name, newName?, newMmsi? }   (MMSI change renames the photo files)
 //   deleteVessel{ mmsi | name, withPhotos? }
+//   pending                                → { items: [{ id, mmsi, name, credit, uploaded, forced, separate }] } (oldest first)
+//   pendingImage{ id }                     → { image: base64 JPEG }
+//   approve     { id, credit? }            → publishes it exactly as an upload did before v1.2, then removes it from the queue
+//   reject      { id }                     → deletes it from the queue (permanent)
 //
-// Vercel environment variables: ADMIN_CODE (required), GITHUB_TOKEN (same token as the upload), PHOTOS_REPO (default tomandreas/ais-photos)
+// Vercel environment variables: ADMIN_CODE (required), GITHUB_TOKEN (same token as the upload; Contents R/W on both repos),
+// PHOTOS_REPO (default tomandreas/ais-photos), PENDING_REPO (private, default tomandreas/ais-photos-pending)
 
 const REPO = process.env.PHOTOS_REPO || 'tomandreas/ais-photos';
 const BRANCH = 'main';
@@ -73,6 +78,88 @@ async function copyPhoto(file, toMmsi, photos, message) {
     if (r.status !== 422) throw new Error('GitHub write ' + name + ': HTTP ' + r.status);
   }
   throw new Error('No free file name for ' + toMmsi);
+}
+
+// ---------- photo approval queue (private repo, its default branch) ----------
+const PENDING_REPO = process.env.PENDING_REPO || 'tomandreas/ais-photos-pending';
+const SAFE_ID = /^\d{8}T\d{6}Z-\d{9}-[a-z0-9]{1,8}$/;
+function ghp(path, opts = {}, raw) {
+  return fetch('https://api.github.com/repos/' + PENDING_REPO + '/contents/' + path, {
+    ...opts,
+    headers: {
+      Authorization: 'Bearer ' + process.env.GITHUB_TOKEN,
+      Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'User-Agent': 'WeatherDashboard-vessel-admin',
+      ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+    },
+  });
+}
+const QUEUE_ERR = 'Approval queue not reachable (check that GITHUB_TOKEN can read and write ' + PENDING_REPO + ')';
+async function pendingList() {
+  const r = await ghp('pending');
+  if (r.status === 404) {   // folder not created yet (no uploads) — or no access: tell them apart
+    const repo = await fetch('https://api.github.com/repos/' + PENDING_REPO, { headers: { Authorization: 'Bearer ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github+json', 'User-Agent': 'WeatherDashboard-vessel-admin' } });
+    if (!repo.ok) throw new Error(QUEUE_ERR);
+    return [];
+  }
+  if (!r.ok) throw new Error(QUEUE_ERR + ' — HTTP ' + r.status);
+  const dir = await r.json();
+  const metas = (Array.isArray(dir) ? dir : []).filter(f => /\.json$/.test(f.name) && SAFE_ID.test(f.name.slice(0, -5)));
+  const items = await Promise.all(metas.map(async f => {
+    const m = await ghp('pending/' + f.name, {}, true);
+    if (!m.ok) return null;
+    try { return JSON.parse(await m.text()); } catch (e) { return null; }
+  }));
+  return items.filter(Boolean).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+}
+async function pendingImage(id) {
+  const r = await ghp('pending/' + id + '.jpg', {}, true);
+  if (r.status === 404) throw new Error('This photo is no longer in the queue');
+  if (!r.ok) throw new Error(QUEUE_ERR + ' — HTTP ' + r.status);
+  return Buffer.from(await r.arrayBuffer());
+}
+async function pendingDelete(path, message) {
+  const g = await ghp(path);
+  if (g.status === 404) return;
+  if (!g.ok) throw new Error(QUEUE_ERR + ' — HTTP ' + g.status);
+  const { sha } = await g.json();
+  const r = await ghp(path, { method: 'DELETE', body: JSON.stringify({ message, sha }) });
+  if (!r.ok && r.status !== 404) throw new Error('Could not remove ' + path + ' from the queue: HTTP ' + r.status);
+}
+async function pendingMeta(id) {
+  const r = await ghp('pending/' + id + '.json', {}, true);
+  if (r.status === 404) throw new Error('This photo is no longer in the queue');
+  if (!r.ok) throw new Error(QUEUE_ERR + ' — HTTP ' + r.status);
+  return JSON.parse(await r.text());
+}
+
+// Publish a photo to the public repo: the same steps the upload API did before v1.2
+async function publish(meta, img, credit) {
+  const mmsi = String(meta.mmsi), name = norm(meta.name), listName = meta.listName ? norm(meta.listName) : null;
+  if (!VALID_MMSI.test(mmsi)) throw new Error('Bad MMSI in the queued photo');
+  const photos = (await readJson('photos.json', {})).data;
+  let n = (photos[mmsi] || []).reduce((mx, p) => Math.max(mx, fileNo(p.file)), 0) + 1, file = null;
+  for (let i = 0; i < 8; i++, n++) {
+    const f = mmsi + '-' + n + '.jpg';
+    const r = await putFile(f, img.toString('base64'), 'Add photo ' + f + ' (' + name + ') via WeatherDashboard (approved)');
+    if (r.ok) { file = f; break; }
+    if (r.status !== 422) throw new Error('GitHub write ' + f + ': HTTP ' + r.status); // 422 = file exists
+  }
+  if (!file) throw new Error('Could not find a free file name, try again');
+  await updateJson('photos.json', {}, d => {
+    const list = d[mmsi] || (d[mmsi] = []);
+    if (!list.some(p => p.file === file)) list.push({ file, credit });
+    return d;
+  }, 'photos.json: add ' + file);
+  await updateJson('vessels.json', [], d => {
+    if (d.some(x => String(x.mmsi) === mmsi)) return null;
+    const byN = d.find(x => !x.mmsi && (norm(x.name) === name || (listName && norm(x.name) === listName)));
+    if (byN) { byN.mmsi = mmsi; byN.name = name; } else d.push({ name, mmsi });
+    d.sort((a, c) => a.name.localeCompare(c.name));
+    return d;
+  }, 'vessels.json: ' + name + ' ' + mmsi);
+  return file;
 }
 
 function findVessel(list, b) {
@@ -196,6 +283,29 @@ export default async function handler(req, res) {
         }
         await updateJson('vessels.json', [], d => d.filter(x => x !== findVessel(d, b)), 'vessels.json: delete ' + (m || v.name));
         return res.status(200).json({ ok: true });
+      }
+
+      case 'pending':
+        return res.status(200).json({ items: await pendingList() });
+
+      case 'pendingImage':
+      case 'approve':
+      case 'reject': {
+        const id = String(b.id || '');
+        if (!SAFE_ID.test(id)) return res.status(400).json({ error: 'Bad id' });
+        if (b.action === 'pendingImage') return res.status(200).json({ image: (await pendingImage(id)).toString('base64') });
+        if (b.action === 'reject') {
+          await pendingDelete('pending/' + id + '.json', 'Rejected ' + id);
+          await pendingDelete('pending/' + id + '.jpg', 'Rejected ' + id + ' (image)');
+          return res.status(200).json({ ok: true });
+        }
+        const meta = await pendingMeta(id), img = await pendingImage(id);
+        const credit = String(b.credit || meta.credit || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+        if (!credit) return res.status(400).json({ error: 'Credit cannot be empty' });
+        const file = await publish(meta, img, credit);
+        await pendingDelete('pending/' + id + '.json', 'Approved ' + id + ' → ' + file);
+        await pendingDelete('pending/' + id + '.jpg', 'Approved ' + id + ' → ' + file + ' (image)');
+        return res.status(200).json({ ok: true, file, mmsi: String(meta.mmsi) });
       }
 
       case 'verify':
