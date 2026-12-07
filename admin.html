@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><meta name="page-version" content="1.4">
+<meta name="robots" content="noindex,nofollow"><meta name="page-version" content="1.5">
 <title>Vessel admin · WeatherDashboard</title>
 <link rel="manifest" href="admin-manifest.json"><meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -81,7 +81,7 @@ nav[hidden],nav .cnt[hidden]{display:none}
 #login .keep input{width:18px;height:18px;margin:0;accent-color:var(--amber)}
 </style></head>
 <body>
-<header><h1>Vessel <b>Admin</b></h1><span class="v">v1.4</span>
+<header><h1>Vessel <b>Admin</b></h1><span class="v">v1.5</span>
   <nav id="nav" hidden><button data-v="pending">Pending<span class="cnt" id="pcnt" hidden></span></button><button data-v="manage" class="on">Manage</button><button data-v="gallery">Gallery</button><button id="logout" title="Sign out">⎋</button></nav></header>
 <div id="pbar" role="status" hidden><span id="ptxt"></span><button class="btn small" id="pgo">Review</button></div>
 <main>
@@ -252,7 +252,7 @@ nav[hidden],nav .cnt[hidden]{display:none}
   };
 
   // ---------- pending photos (v1.1): notification + approve / reject ----------
-  var P = [], pErr = '', imgCache = {}, pTimer = null, baseTitle = document.title;
+  var P = [], pErr = '', pKnown = false, imgCache = {}, pTimer = null, baseTitle = document.title;
   function startPending() {
     checkPending();
     clearInterval(pTimer); pTimer = setInterval(checkPending, 120000);   // every 2 minutes while the page is open
@@ -260,13 +260,15 @@ nav[hidden],nav .cnt[hidden]{display:none}
   }
   function checkPending() {
     if (!code) return Promise.resolve();
-    return call('pending').then(function (j) { P = j.items || []; pErr = ''; }, function (e) { pErr = e.message; })
+    return call('pending').then(function (j) { P = j.items || []; pErr = ''; pKnown = true; }, function (e) { pErr = e.message; })
       .then(function () { setBadge(); if (!$('pending').hidden) renderPending(); });
   }
   function setBadge() {
     var n = P.length, c = $('pcnt');
     c.hidden = !n; c.textContent = n;
     document.title = (n ? '(' + n + ') ' : '') + baseTitle;
+    // v1.5: red count on the Home Screen icon (iOS 16.4+); only when the count is known
+    try { if (pKnown && !pErr && 'setAppBadge' in navigator) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(function () {}); } catch (e) {}
     var onPending = !$('pending').hidden;
     $('pbar').hidden = onPending || (!n && !pErr);
     $('ptxt').innerHTML = pErr ? '<b>Approval queue:</b> ' + esc(pErr)

@@ -1,4 +1,4 @@
-// /api/vessel-photo — vessel photos for the Vessels section (v1.4: push to the admin app after each queued photo)
+// /api/vessel-photo — vessel photos for the Vessels section (v1.5: push to the admin app after each queued photo, with the waiting count for the icon badge)
 //   v1.3: personal upload codes (CURATOR_CODES) for partner servers: photo uploads only (not setMmsi); the
 //         name is stored as `by` on the queued item and shown in admin. API note for partners: api/README.md
 //   POST JSON { code, name, mmsi?, listName?, photographer, consent: true, force?, separate?, image: <base64 JPEG> }
@@ -71,14 +71,24 @@ function putPending(path, base64, message) {
   });
 }
 // Ask the taf-alerts Worker to push "New photo waiting" to the admin devices. Never throws, gives up after 3 s.
-async function notifyAdmin(text) {
+// Number of photos waiting (pending/*.json) for the admin icon badge; null if it cannot be read within 3 s
+async function pendingCount() {
+  try {
+    const r = await fetch('https://api.github.com/repos/' + PENDING_REPO + '/contents/pending', { signal: AbortSignal.timeout(3000),
+      headers: { Authorization: 'Bearer ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'WeatherDashboard-vessel-photo' } });
+    if (!r.ok) return null;
+    const d = await r.json();
+    return Array.isArray(d) ? d.filter(f => /\.json$/.test(f.name)).length : null;
+  } catch (e) { return null; }
+}
+async function notifyAdmin(text, badge) {
   const secret = String(process.env.ADMIN_PUSH_SECRET || '').trim();
   if (!secret) return;
   const base = (process.env.ALERTS_WORKER_URL || 'https://taf-alerts.tom-ostrem-airlift-github.workers.dev').replace(/\/$/, '');
   try {
     const r = await fetch(base + '/admin/notify', { method: 'POST', signal: AbortSignal.timeout(3000),
       headers: { 'Content-Type': 'application/json', 'X-Admin-Secret': secret },
-      body: JSON.stringify({ title: 'New photo waiting', body: text, url: '/admin.html#pending', tag: 'adm-pending' }) });
+      body: JSON.stringify({ title: 'New photo waiting', body: text, url: '/admin.html#pending', tag: 'adm-pending', ...(Number.isInteger(badge) ? { badge } : {}) }) });
     if (!r.ok) console.error('admin push: HTTP ' + r.status);
   } catch (e) { console.error('admin push: ' + (e.message || e)); }
 }
@@ -218,7 +228,7 @@ export default async function handler(req, res) {
     if (!r1.ok) { console.error('pending image write: HTTP ' + r1.status); throw new Error(QUEUE_DOWN); }
     const r2 = await putPending('pending/' + id + '.json', Buffer.from(JSON.stringify(meta, null, 2) + '\n', 'utf8').toString('base64'), 'Pending photo ' + id + ' (details)');
     if (!r2.ok) { console.error('pending meta write: HTTP ' + r2.status); throw new Error(QUEUE_DOWN); }
-    await notifyAdmin(name + ' (' + mmsi + ') by ' + who.name);
+    if (String(process.env.ADMIN_PUSH_SECRET || '').trim()) await notifyAdmin(name + ' (' + mmsi + ') by ' + who.name, await pendingCount());
 
     return res.status(200).json({ ok: true, pending: true, id, mmsi, name, credit });
   } catch (e) {

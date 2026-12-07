@@ -5,6 +5,7 @@
 // v1.23: also shows the one-time "new TAF" push notifications sent by the taf-alerts Worker (the bell on a TAF card).
 // 2026-12-06: also the vessel admin app's "New photo waiting" pushes (kind 'admin', open admin.html#pending), and only the
 // dashboard page itself is kept as the offline copy (other pages such as admin.html always come from the network).
+// 2026-12-07: an admin push carrying `badge` sets the red count on the Vessel Admin icon (TAF pushes never touch it).
 const CACHE = 'weatherdashboard';
 const FILES = ['./', 'minima.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.svg', 'favicon-32.png'];
 
@@ -33,7 +34,9 @@ self.addEventListener('push', e => {
   const admin = d.kind === 'admin';
   e.waitUntil(Promise.all([
     self.registration.showNotification(d.title || (admin ? 'Vessel admin' : 'New TAF'), { body: d.body || '', tag: d.tag || (admin ? 'adm' : 'taf'), icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './' } }),
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.forEach(c => c.postMessage(admin ? { type: 'adm-pending' } : { type: 'taf-bell-sent', icao: d.icao })))
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.forEach(c => c.postMessage(admin ? { type: 'adm-pending' } : { type: 'taf-bell-sent', icao: d.icao }))),
+    admin && typeof d.badge === 'number' && self.navigator && 'setAppBadge' in self.navigator
+      ? (d.badge > 0 ? self.navigator.setAppBadge(d.badge) : self.navigator.clearAppBadge()).catch(() => {}) : Promise.resolve()
   ]));
 });
 self.addEventListener('notificationclick', e => {

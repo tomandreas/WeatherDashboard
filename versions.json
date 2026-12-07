@@ -275,7 +275,7 @@
    ]
   },
   "admin.html": {
-   "current": 5,
+   "current": 6,
    "versions": [
     {
      "v": 1,
@@ -321,6 +321,15 @@
      "note": "Vessel admin 1.4: 'Keep me signed in on this device' (ticked by default; code kept in localStorage so the Home Screen app opens signed in; Sign out removes it; a refused code is forgotten). Fix: the menu no longer shows before sign-in.",
      "bytes": 32781,
      "sha": "4c8625deb5162f9f9b4a68269ef60a6f0735a880a6cc5e56829d2298ee8f08f7"
+    },
+    {
+     "v": 6,
+     "label": "1.5",
+     "file": "versions/admin.v6.html",
+     "archived": "2026-12-07",
+     "note": "Vessel admin 1.5: red count on the Vessel Admin Home Screen icon = photos waiting (Badging API; set by the push via sw.js and by every Pending check; cleared when the queue is empty; untouched when the count cannot be read).",
+     "bytes": 33059,
+     "sha": "3e67a9dd9ea7d0b8ef2eb2405a126ef62ac4f0f4573924239a5f42dfd457de47"
     }
    ]
   }
