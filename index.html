@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="page-version" content="1.32">
+<meta name="page-version" content="1.33">
 <meta name="loome-version" content="1.9">
 <title>WeatherDashboard</title>
 <meta name="description" content="TAF timeline and LOOME Night Ops side by side.">
@@ -975,7 +975,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
 </head>
 <body>
 <div class="wd" id="wd" data-tab="taf">
-<header class="wd-top"><span class="wd-name" title="WeatherDashboard 1.32 (frosted glass) with TAF Timeline v1.34, LOOME Night Ops v1.9 and Vessels v1.19">Weather<b>Dashboard</b><span class="wd-v">v1.32</span></span><span class="wd-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><button class="wd-sw" id="wdTheme" role="switch" aria-checked="true" aria-label="Dark theme" title="Light or dark theme"><span></span></button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></header>
+<header class="wd-top"><span class="wd-name" title="WeatherDashboard 1.33 (frosted glass) with TAF Timeline v1.35, LOOME Night Ops v1.9 and Vessels v1.19">Weather<b>Dashboard</b><span class="wd-v">v1.33</span></span><span class="wd-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><button class="wd-sw" id="wdTheme" role="switch" aria-checked="true" aria-label="Dark theme" title="Light or dark theme"><span></span></button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></header>
 <div class="wd-tabs" role="tablist" aria-label="Apps"><button role="tab" data-tab="taf" aria-controls="pane-taf" aria-selected="true">TAF Timeline</button><button role="tab" data-tab="loome" aria-controls="pane-loome" aria-selected="false" tabindex="-1">LOOME Night Ops</button><button role="tab" data-tab="ves" aria-controls="pane-ves" aria-selected="false" tabindex="-1">Vessels</button></div>
 <section class="wd-pane" id="pane-taf" role="tabpanel" aria-label="TAF Timeline"><div class="wd-scroll" id="scroll-taf"><div id="taf-root">
 
@@ -1019,7 +1019,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
     </div>
   </div>
 
-  <div class="version">TAF Timeline v1.34</div>
+  <div class="version">TAF Timeline v1.35</div>
 </div>
 
 <div class="wrap" id="editView" hidden>
@@ -3667,8 +3667,8 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
 <div><h4>Opening hours</h4><ul><li><i style="--c:var(--grn)"></i>Open</li><li><i style="--c:var(--nd)"></i>Closed</li><li><i style="--c:var(--amb)"></i>On request, verify or check NOTAM</li></ul><p>Top half: aerodrome or ATS. Bottom half: Jet A-1.</p><p>NOTAM hours override AIP hours.</p></div>
 <div><h4>Wind arrows</h4><ul><li><i style="--c:var(--grn)"></i>Below 10 kt</li><li><i style="--c:var(--lime)"></i>10–20 kt</li><li><i style="--c:var(--amb)"></i>20–45 kt</li><li><i style="--c:var(--red)"></i>45 kt or more</li></ul></div>
 <div><h4>Waves</h4><ul><li><i style="--c:var(--grn)"></i>Below 2 m</li><li><i style="--c:var(--lime)"></i>2–4 m</li><li><i style="--c:var(--amb)"></i>4–6 m</li><li><i style="--c:var(--red)"></i>6 m or more</li></ul><p>Highest within 15 NM.</p></div>
-<div><h4>Freezing level</h4><ul><li><i style="--c:color-mix(in srgb,var(--dim) 28%,transparent)"></i>Above 2000 ft</li><li><i style="--c:var(--amb)"></i>2000–1000 ft</li><li><i style="--c:var(--red)"></i>1000 ft to surface</li></ul></div>
-<div><h4>Icing</h4><ul><li><i></i>None</li><li><i style="--c:var(--lime)"></i>Light</li><li><i style="--c:var(--amb)"></i>Moderate</li><li><i style="--c:var(--red)"></i>Severe</li></ul></div>
+<div><h4>Freezing level</h4><ul><li><i style="--c:color-mix(in srgb,var(--dim) 28%,transparent)"></i>Above 2000 ft</li><li><i style="--c:var(--amb)"></i>2000–1000 ft</li><li><i style="--c:var(--red)"></i>1000 ft to surface</li></ul><p>Lowest within 5 NM of the LOS route.</p><p>Tromsø: of the airport.</p></div>
+<div><h4>Icing</h4><ul><li><i></i>None</li><li><i style="--c:var(--lime)"></i>Light</li><li><i style="--c:var(--amb)"></i>Moderate</li><li><i style="--c:var(--red)"></i>Severe</li></ul><p>Worst at each height within 5 NM of the LOS route.</p><p>Tromsø: of the airport.</p></div>
 <div><h4>HTI</h4><ul><li><i style="--c:#ffff00"></i>Low</li><li><i style="--c:#ffa54f"></i>Moderate</li><li><i style="--c:#ff0000"></i>High</li><li><i style="--c:#00ffff"></i>Thunder risk</li><li><i style="--c:#0000ff"></i>High thunder risk</li></ul></div>
 <div><h4>Reading HTI</h4><p>MET Norway's chart colours, within 5 NM of the LOS route.</p><p>Distances are from the base along the route.</p><p>At night (outside civil twilight) HTI is raised one level. Thunder risk is not.</p><p>No HTI colour does not rule out lightning.</p></div>
 </div></div></div></div>
@@ -3851,6 +3851,8 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       for (let k = 0; k <= V / 12; k++) { const m = MD(k * 12); if (m) m.n.ic.forEach((v, l) => { if (EDGE[l] >= top || !SEV(v)) return; const a = EDGE[l], b = Math.min(top, EDGE[l + 1]); c += `<rect x="${k * 12 - 6}" y="${44 - b / top * 44}" width="12.3" height="${(b - a) / top * 44 + .2}" fill="var(--${SC[SEV(v)]})"/>`; }); }
       return `<svg class="a" viewBox="0 0 ${V} 44" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">${c}</svg>` + holes(MD, 'No data') + (big ? [8000, 6000, 4000, 2000].map(h => `<span class="tk" style="top:${100 - h / 100}%"><i>${h} ft</i></span>`).join('') : c || !MD(0) ? '' : seg({ a: 0, b: V }, 'None', ''));
     };
+    // freezing level = lowest, icing = worst at each height, within 5 NM of the LOS route (HTI's area) or of the airport
+    const nearS = () => (HD[id] ? 'on the route' : 'within 5 NM'), nearL = () => 'within 5 NM of ' + (HD[id] ? 'the route to ' + HD[id] : id);
     const fzT = n => (n.fz < 0 ? '>' + Math.floor(n.top / 100) * 100 + ' ft' : n.fz === 0 ? 'Surface' : n.fz + ' ft');
 
     /* HTI along the LOS route: MET Norway's chart colours; one level up at night (outside civil twilight at the base or at the end of the route) */
@@ -4031,7 +4033,7 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       { const A = svc(id, 'ad', i), F = svc(id, 'fuel', i), c = v => (v.s === 'open' && !v.nn ? 'grn' : v.s === 'open' || v.s === 'req' || (v.d && v.d.verify) ? 'amb' : ''), sh = v => word(v).replace('on request', 'O/R').replace('verify manually', 'verify');
         if (A.no) read('hrs', missing('hours'), ''); else read('hrs', svcN(A.d, 'ad').replace('Aerodrome', 'AD') + ' ' + sh(A), 'Fuel ' + tc(sh(F), c(F)) + (A.nn ? '<br>' + tc('check NOTAM', 'amb') : ''), null, c(A)); details(i); }
       if (w) read('sfc', d3(w.d) + ' ' + w.k + '<u> kt</u>', w.g ? 'gust ' + tc(w.g, wC(w.g)) : w.m ? 'model' : '', w.d, wC(w.k)); else read('sfc', mt, '');
-      if (m) { read('w2', d3(m.w[0]) + ' ' + m.w[1] + '<u> kt</u>', '', m.w[0], wC(m.w[1])); read('fz', fzT(m.n), '', null, fC(m.n)); const I = iceR(i, 10000), L = big ? I : iceR(i, 5000); read('ice', SN[L.s], L.h || (I.s ? SN[I.s].toLowerCase() + ' above' : big ? '0–10,000 ft' : '0–5000 ft'), null, L.s ? SC[L.s] : ''); }
+      if (m) { read('w2', d3(m.w[0]) + ' ' + m.w[1] + '<u> kt</u>', '', m.w[0], wC(m.w[1])); read('fz', fzT(m.n), nearS(), null, fC(m.n)); const I = iceR(i, 10000), L = big ? I : iceR(i, 5000); read('ice', SN[L.s], (L.h || (I.s ? SN[I.s].toLowerCase() + ' above' : big ? '0–10,000 ft' : '0–5000 ft')) + '<br>' + nearS(), null, L.s ? SC[L.s] : ''); }
       else for (const k of ['w2', 'fz', 'ice']) read(k, mt, '');
       if (HD[id]) {
         const s = sea(i), t = htiAt(i);
@@ -4080,8 +4082,8 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       R.push(['Surface wind', w ? Cap(dn(w.d)) + ' ' + kt(w.k) + (w.g ? ', gusting ' + kt(w.g) : '') + (w.m ? ' (model)' : '') + '.' : noM], ["Winds @2000'", m ? Cap(dn(m.w[0])) + ' ' + kt(m.w[1]) + '.' : noM]);
       const no = k => (part(k).d ? 'No data for this time.' : missing(k).replace('…', '') + '.'), s = HD[id] && sea(i);
       if (HD[id]) R.push(['Waves', s ? tc(s[0].toFixed(1) + ' m', sC(s[0])) + ' from the ' + dn(s[1]) + '. Highest within 15 NM of ' + HD[id] + '.' : no('waves:' + id)]);
-      R.push(['Freezing level', m ? tc(fzT(m.n), fC(m.n)) + '.' : noM]);
-      if (m) { const l = iceR(i, 5000), I = iceR(i, 10000); R.push(['Icing', I.s ? (l.s ? tc(SN[l.s], SC[l.s]) + ' at ' + l.h : 'None at 0–5000 ft') + '. Up to 10,000 ft: ' + tc(SN[I.s].toLowerCase(), SC[I.s]) + ', ' + I.h + '.' : 'None at 0–10,000 ft.']); } else R.push(['Icing', noM]);
+      R.push(['Freezing level', m ? tc(fzT(m.n), fC(m.n)) + ', lowest ' + nearL() + '.' : noM]);
+      if (m) { const l = iceR(i, 5000), I = iceR(i, 10000); R.push(['Icing', I.s ? (l.s ? tc(SN[l.s], SC[l.s]) + ' at ' + l.h : 'None at 0–5000 ft') + '. Up to 10,000 ft: ' + tc(SN[I.s].toLowerCase(), SC[I.s]) + ', ' + I.h + '. Worst ' + nearL() + '.' : 'None at 0–10,000 ft ' + nearL() + '.']); } else R.push(['Icing', noM]);
       if (HD[id]) {
         const t = htiAt(i);
         R.push(['HTI to ' + HD[id], !t ? (part('hti:' + id).d ? 'No chart for this time.' : no('hti:' + id)) : t.s || t.t ? (t.s ? chip(HN[t.s], HC[t.s]) + (t.up ? ' at night (chart: ' + t.raw + ')' : '') + ', ' + t.d + ' from ' + id + ' along the route.' : '') + (t.t ? (t.s ? ' ' : '') + chip(TN[t.t], TCOL[t.t]) + (t.s ? ' also on the route' : ', ' + t.d + ' from ' + id + ' along the route') + '.' : '') : 'None shown on the chart.']);

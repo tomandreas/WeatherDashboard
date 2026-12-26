@@ -1,5 +1,5 @@
 // /api/brief — weather data for the Base brief at the top of the TAF page. No keys or secrets.
-//   GET /api/brief?part=model&base=ENBR   MEPS point forecast, hourly (wind 10 m and 2000 ft, freezing level, icing, cloud base, visibility)
+//   GET /api/brief?part=model&base=ENBR   MEPS, hourly: wind 10 m and 2000 ft, cloud base and visibility at the base; lowest freezing level and worst icing within 5 NM of the LOS route (ENTC: of the airport)
 //   GET /api/brief?part=waves&base=ENBR   highest significant wave height within 15 NM of Holmengrå / Fruholmen (none for ENTC)
 //   GET /api/brief?part=hti&base=ENBR     helicopter-triggered lightning along the LOS route, read from MET Norway's charts (none for ENTC)
 //   GET /api/brief?part=hours             aerodrome and Jet A-1 hours (NOTAM + AIP) of the bases and the Bergen alternates, with the health of each source
@@ -34,14 +34,41 @@ function dodsValues(s, v) {
   if (!m) throw new Error('MEPS: ' + v + ' missing');
   return m.split('\n\n')[0].split('\n').slice(1).filter(Boolean).map(l => +l.split(', ').pop());
 }
+// Every grid point within 5 NM of the LOS route (ROUTE below, the same as for HTI), or of the airport where there is no route. The base's own point is always in.
+const NEAR = 5, ENTC = [[69.6833, 18.9189]], LCC = { x0: -1060084, y0: -1332517.9, d: 2500 };       // MEPS: Lambert 63.3N 15E, R 6371 km
+const cellsOf = {};
+export function area(base) {
+  if (cellsOf[base]) return cellsOf[base];
+  const r = Math.PI / 180, p0 = 63.3 * r, n = Math.sin(p0), F = 6371e3 * Math.cos(p0) * Math.tan(Math.PI / 4 + p0 / 2) ** n / n, r0 = F / Math.tan(Math.PI / 4 + p0 / 2) ** n;
+  const toGrid = (la, lo) => { const q = F / Math.tan(Math.PI / 4 + la * r / 2) ** n, t = n * (lo - 15) * r; return [(r0 - q * Math.cos(t) - LCC.y0) / LCC.d, (q * Math.sin(t) - LCC.x0) / LCC.d]; };
+  const toGeo = (j, i) => { const x = LCC.x0 + i * LCC.d, y = r0 - (LCC.y0 + j * LCC.d), q = Math.hypot(x, y); return [(2 * Math.atan((F / q) ** (1 / n)) - Math.PI / 2) / r, 15 + Math.atan2(x, y) / n / r]; };
+  const rt = ROUTE[base] ? ROUTE[base].wp.map(w => [w[1], w[2]]) : ENTC, g = rt.map(p => toGrid(...p));
+  const lo = k => Math.floor(Math.min(...g.map(p => p[k])) - 4.5), hi = k => Math.ceil(Math.max(...g.map(p => p[k])) + 4.5), box = [lo(0), hi(0), lo(1), hi(1)], [bj, bi] = GRID[base], cells = [];
+  for (let j = box[0]; j <= box[1]; j++) for (let i = box[2]; i <= box[3]; i++) {
+    const p = toGeo(j, i), k = 60 * Math.cos(p[0] * r), q = rt.map(w => [(w[1] - p[1]) * k, (w[0] - p[0]) * 60]); let d = Math.hypot(...q[0]);
+    for (let m = 1; m < q.length; m++) { const [a, b] = [q[m - 1], q[m]], ux = b[0] - a[0], uy = b[1] - a[1], t = Math.max(0, Math.min(1, -(a[0] * ux + a[1] * uy) / (ux * ux + uy * uy))); d = Math.min(d, Math.hypot(a[0] + t * ux, a[1] + t * uy)); }
+    if (d <= NEAR || (j === bj && i === bi)) cells.push([j - box[0], i - box[2]]);
+  }
+  return (cellsOf[base] = { box, cells, at: [bj - box[0], bi - box[2]], nj: box[1] - box[0] + 1, ni: box[3] - box[2] + 1 });
+}
+function dodsRows(s, v, rows, ni) {                   // one row per line: "[t][level][y], x0, x1, ..."
+  const m = s.split('\n' + v + '.' + v + '[')[1];
+  if (!m) throw new Error('MEPS: ' + v + ' missing');
+  const out = m.split('\n\n')[0].split('\n').slice(1).filter(Boolean).map(l => l.slice(l.indexOf(',') + 1).split(',').map(Number));
+  if (out.length !== rows || out.some(q => q.length !== ni || q.some(x => !Number.isFinite(x) || Math.abs(x) > 1e6))) throw new Error('MEPS: incomplete ' + v);
+  return out;
+}
+// Highest 0 °C crossing in feet from four levels sorted by height; 0 = at or below the lowest level, -1 = above the highest
+const zeroC = lv => { for (let m = 2; m >= 0; m--) if (lv[m].t > 0 && lv[m + 1].t <= 0) return Math.round((lv[m].h + (lv[m + 1].h - lv[m].h) * lv[m].t / (lv[m].t - lv[m + 1].t)) * 3.281 / 100) * 100; return lv[3].t > 0 ? -1 : 0; };
 async function mepsRun(run, base, t0) {
   const [j, i, lon] = GRID[base], i0 = Math.round((t0 - run) / H), i1 = Math.min(LAST_LEAD, i0 + HOURS), n = i1 - i0 + 1;
+  const ar = area(base), A = `[${ar.box[0]}:1:${ar.box[1]}][${ar.box[2]}:1:${ar.box[3]}]`;
   const P = `[${j}][${i}]`, t = `[${i0}:1:${i1}]`;
   const sfc = v => v + t + '[0]' + P, pl = v => v + t + '[9:1:12]' + P;
   // small requests, three at a time: the server reads the fields one after the other (one large request takes 25 s or more) and
   // refuses too many at once (429), so a refused request waits and is sent again
-  const parts = await pool([['icing_index' + t + '[0:1:5]' + P], ['cloud_base_altitude', 'visibility_in_air'].map(sfc), ['x_wind_10m', 'y_wind_10m', 'wind_speed_of_gust'].map(sfc),
-    ['x_wind_pl'].map(pl), ['y_wind_pl'].map(pl), ['geopotential_pl', 'air_temperature_pl'].map(pl)], 3, async q => {
+  const parts = await pool([['icing_index' + t + '[0:1:5]' + A], ['geopotential_pl' + t + '[9:1:12]' + A], ['air_temperature_pl' + t + '[9:1:12]' + A], ['cloud_base_altitude', 'visibility_in_air'].map(sfc), ['x_wind_10m', 'y_wind_10m', 'wind_speed_of_gust'].map(sfc),
+    ['x_wind_pl'].map(pl), ['y_wind_pl'].map(pl)], 3, async q => {
     const url = `https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_${runName(run)}.ncml.ascii?` + q.join(',').replace(/\[/g, '%5B').replace(/\]/g, '%5D');
     for (let k = 0; ; k++) {
       try { return (await (await get(url, 20000)).text()).replace(/\r/g, ''); }
@@ -53,23 +80,25 @@ async function mepsRun(run, base, t0) {
   const tm = (s.match(/\nicing_index\.time\[\d+\]\n([^\n]+)/) || [])[1];
   const times = tm ? tm.split(',').map(x => Math.round(+x / 3600) * H) : [];
   if (times.length !== n || times[0] !== t0) throw new Error('MEPS: unexpected times');
-  const u = g('x_wind_pl'), v = g('y_wind_pl'), z = g('geopotential_pl'), tt = g('air_temperature_pl'), ic = g('icing_index');
+  // the area is only right while the grid lies where it did: check the coordinates that came with the answer
+  const ax = c => ((s.match(new RegExp('\nicing_index\\.' + c + '\\[\\d+\\]\n([^\n]+)')) || [])[1] || '').split(',').map(Number);
+  if (Math.abs(ax('y')[0] - (LCC.y0 + ar.box[0] * LCC.d)) > 5 || Math.abs(ax('x')[0] - (LCC.x0 + ar.box[2] * LCC.d)) > 5) throw new Error('MEPS: the grid has moved');
+  const u = g('x_wind_pl'), v = g('y_wind_pl'), z = dodsRows(s, 'geopotential_pl', n * 4 * ar.nj, ar.ni), tt = dodsRows(s, 'air_temperature_pl', n * 4 * ar.nj, ar.ni), ic = dodsRows(s, 'icing_index', n * 6 * ar.nj, ar.ni);
+  const levels = (k, c) => [0, 1, 2, 3].map(p => { const q = (k * 4 + p) * ar.nj + c[0]; return { h: z[q][c[1]] / 9.80665, t: tt[q][c[1]] - 273.15, p }; }).sort((a, b) => a.h - b.h);
   const cb = g('cloud_base_altitude'), vi = g('visibility_in_air'), u0 = g('x_wind_10m'), v0 = g('y_wind_10m'), gu = g('wind_speed_of_gust');
   const rot = Math.sin(63.3 * Math.PI / 180) * (lon - 15);
   const wind = (a, b) => [Math.round((Math.atan2(-a, -b) * 180 / Math.PI + rot + 720) % 360), Math.round(Math.hypot(a, b) * 1.944)];
   const h = times.map((_, k) => {
-    const lv = [0, 1, 2, 3].map(p => ({ h: z[k * 4 + p] / 9.80665, u: u[k * 4 + p], v: v[k * 4 + p], t: tt[k * 4 + p] - 273.15 })).sort((a, b) => a.h - b.h);
+    const lv = levels(k, ar.at).map(q => ({ ...q, u: u[k * 4 + q.p], v: v[k * 4 + q.p] }));
     let l = 0; while (l < 2 && lv[l + 1].h <= 609.6) l++;                          // 2000 ft = 609.6 m
     const a = lv[l], b = lv[l + 1], f = (609.6 - a.h) / (b.h - a.h);
-    let fz = null;                                                              // highest 0 °C crossing; 0 = at or below the lowest level, -1 = above the highest
-    for (let m = 2; m >= 0; m--) if (lv[m].t > 0 && lv[m + 1].t <= 0) { fz = Math.round((lv[m].h + (lv[m + 1].h - lv[m].h) * lv[m].t / (lv[m].t - lv[m + 1].t)) * 3.281 / 100) * 100; break; }
-    if (fz === null) fz = lv[3].t > 0 ? -1 : 0;
+    const all = ar.cells.map(c => zeroC(levels(k, c))).filter(x => x >= 0), fz = all.length ? Math.min(...all) : -1;          // lowest in the area
     const o = { s: wind(u0[k], v0[k]), g: Math.round(gu[k] * 1.944), w: wind(a.u + (b.u - a.u) * f, a.v + (b.v - a.v) * f), fz, top: Math.round(lv[3].h * 3.281),
-      cb: cb[k] > 1e30 || !Number.isFinite(cb[k]) ? null : Math.round(cb[k] * 3.281 / 100) * 100, v: Math.round(vi[k]), ic: ic.slice(k * 6, k * 6 + 6) };
+      cb: cb[k] > 1e30 || !Number.isFinite(cb[k]) ? null : Math.round(cb[k] * 3.281 / 100) * 100, v: Math.round(vi[k]), ic: [0, 1, 2, 3, 4, 5].map(l => Math.max(...ar.cells.map(c => ic[(k * 6 + l) * ar.nj + c[0]][c[1]]))) };     // worst in the area at each height
     if (![...o.s, o.g, ...o.w, o.fz, o.top, o.v, ...o.ic].every(x => Number.isFinite(x) && Math.abs(x) < 1e6)) throw new Error('MEPS: incomplete run');
     return o;
   });
-  return { run, t0, h };
+  return { run, t0, near: { nm: NEAR, points: ar.cells.length }, h };
 }
 async function model(base, now) {
   const t0 = Math.floor(now / H) * H;

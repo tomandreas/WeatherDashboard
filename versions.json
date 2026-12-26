@@ -1,7 +1,7 @@
 {
  "files": {
   "index.html": {
-   "current": 32,
+   "current": 33,
    "versions": [
     {
      "v": 1,
@@ -298,6 +298,15 @@
      "note": "Dashboard 1.32 / TAF Timeline v1.34: Base brief: Waves lane below Winds @2000', wind lanes as lines without fill, freezing level amber at 2000 ft or below and red at 1000 ft or below, values in the written brief in the lane colours, legend updated. WxWindow unchanged.",
      "bytes": 4628373,
      "sha": "4a1691791cdfb7e6ebbcebd53ec4afcde1da71d440eb6aaae4bb5ed9c0413d26"
+    },
+    {
+     "v": 33,
+     "label": "1.33",
+     "file": "versions/index.v33.html",
+     "archived": "2026-12-26",
+     "note": "Dashboard 1.33 / TAF Timeline v1.35: Base brief: freezing level (lowest) and icing (worst at each height) within 5 NM of the LOS route, the same area as HTI; Tromsø within 5 NM of the airport (api/brief.js). Labels, legend and written brief say the area. WxWindow unchanged.",
+     "bytes": 4628889,
+     "sha": "e72089174f2c5bf8c64e4c97f62d65d60c4a906949a19efbd19370ffe3ef0ba2"
     }
    ]
   },
