@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="page-version" content="1.31">
+<meta name="page-version" content="1.32">
 <meta name="loome-version" content="1.9">
 <title>WeatherDashboard</title>
 <meta name="description" content="TAF timeline and LOOME Night Ops side by side.">
@@ -975,7 +975,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
 </head>
 <body>
 <div class="wd" id="wd" data-tab="taf">
-<header class="wd-top"><span class="wd-name" title="WeatherDashboard 1.31 (frosted glass) with TAF Timeline v1.33, LOOME Night Ops v1.9 and Vessels v1.19">Weather<b>Dashboard</b><span class="wd-v">v1.31</span></span><span class="wd-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><button class="wd-sw" id="wdTheme" role="switch" aria-checked="true" aria-label="Dark theme" title="Light or dark theme"><span></span></button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></header>
+<header class="wd-top"><span class="wd-name" title="WeatherDashboard 1.32 (frosted glass) with TAF Timeline v1.34, LOOME Night Ops v1.9 and Vessels v1.19">Weather<b>Dashboard</b><span class="wd-v">v1.32</span></span><span class="wd-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><button class="wd-sw" id="wdTheme" role="switch" aria-checked="true" aria-label="Dark theme" title="Light or dark theme"><span></span></button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></header>
 <div class="wd-tabs" role="tablist" aria-label="Apps"><button role="tab" data-tab="taf" aria-controls="pane-taf" aria-selected="true">TAF Timeline</button><button role="tab" data-tab="loome" aria-controls="pane-loome" aria-selected="false" tabindex="-1">LOOME Night Ops</button><button role="tab" data-tab="ves" aria-controls="pane-ves" aria-selected="false" tabindex="-1">Vessels</button></div>
 <section class="wd-pane" id="pane-taf" role="tabpanel" aria-label="TAF Timeline"><div class="wd-scroll" id="scroll-taf"><div id="taf-root">
 
@@ -1019,7 +1019,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
     </div>
   </div>
 
-  <div class="version">TAF Timeline v1.33</div>
+  <div class="version">TAF Timeline v1.34</div>
 </div>
 
 <div class="wrap" id="editView" hidden>
@@ -3646,6 +3646,7 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
 .lg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;padding:4px 14px 16px}.lg h4{margin:0 0 7px;font:600 13px/1.3 var(--mono)}.lg p{margin:0 0 4px;color:var(--dim)}
 .lg ul{list-style:none;margin:0;padding:0}.lg li{display:flex;align-items:center;gap:10px;min-height:24px}.lg li i{flex:none;width:26px;height:16px;border-radius:4px;background:var(--c,var(--well));border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}.lg li i.hx{background:repeating-linear-gradient(135deg,var(--well) 0 4px,color-mix(in srgb,var(--ink) 30%,transparent) 4px 6px)}.lg li i.th{height:6px;border:0}.lg li i.k1,.lg li i.k2{background:color-mix(in srgb,var(--blue) 42%,transparent)}.lg li i.k2{background:color-mix(in srgb,var(--blue) 15%,transparent);border:1px dashed var(--blue)}
 :host([nar]) .lg{grid-template-columns:minmax(0,1fr)}:host([nar]) .di{padding:10px 12px}:host([nar]) .sub .lab{gap:0}:host([nar]) .hrs .lab small{display:none}
+#dl dd span{font-weight:600}
 
 @media print{:host{break-inside:avoid}}</style><section class="card" aria-label="Base brief">
 <button class="head" id="fold" aria-expanded="true" aria-controls="body"><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Base brief</h2><span class="sum" id="sum"></span></button>
@@ -3665,8 +3666,9 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
 <div><h4>Timeline</h4><ul><li><i class="hx"></i>Model data, no TAF</li><li><i class="th" style="--c:var(--amb)"></i>Thin bar: temporary weather</li></ul><p>Arrows point the way the wind and waves move.</p></div>
 <div><h4>Opening hours</h4><ul><li><i style="--c:var(--grn)"></i>Open</li><li><i style="--c:var(--nd)"></i>Closed</li><li><i style="--c:var(--amb)"></i>On request, verify or check NOTAM</li></ul><p>Top half: aerodrome or ATS. Bottom half: Jet A-1.</p><p>NOTAM hours override AIP hours.</p></div>
 <div><h4>Wind arrows</h4><ul><li><i style="--c:var(--grn)"></i>Below 10 kt</li><li><i style="--c:var(--lime)"></i>10–20 kt</li><li><i style="--c:var(--amb)"></i>20–45 kt</li><li><i style="--c:var(--red)"></i>45 kt or more</li></ul></div>
-<div><h4>Icing</h4><ul><li><i></i>None</li><li><i style="--c:var(--lime)"></i>Light</li><li><i style="--c:var(--amb)"></i>Moderate</li><li><i style="--c:var(--red)"></i>Severe</li></ul></div>
 <div><h4>Waves</h4><ul><li><i style="--c:var(--grn)"></i>Below 2 m</li><li><i style="--c:var(--lime)"></i>2–4 m</li><li><i style="--c:var(--amb)"></i>4–6 m</li><li><i style="--c:var(--red)"></i>6 m or more</li></ul><p>Highest within 15 NM.</p></div>
+<div><h4>Freezing level</h4><ul><li><i style="--c:color-mix(in srgb,var(--dim) 28%,transparent)"></i>Above 2000 ft</li><li><i style="--c:var(--amb)"></i>2000–1000 ft</li><li><i style="--c:var(--red)"></i>1000 ft to surface</li></ul></div>
+<div><h4>Icing</h4><ul><li><i></i>None</li><li><i style="--c:var(--lime)"></i>Light</li><li><i style="--c:var(--amb)"></i>Moderate</li><li><i style="--c:var(--red)"></i>Severe</li></ul></div>
 <div><h4>HTI</h4><ul><li><i style="--c:#ffff00"></i>Low</li><li><i style="--c:#ffa54f"></i>Moderate</li><li><i style="--c:#ff0000"></i>High</li><li><i style="--c:#00ffff"></i>Thunder risk</li><li><i style="--c:#0000ff"></i>High thunder risk</li></ul></div>
 <div><h4>Reading HTI</h4><p>MET Norway's chart colours, within 5 NM of the LOS route.</p><p>Distances are from the base along the route.</p><p>At night (outside civil twilight) HTI is raised one level. Thunder risk is not.</p><p>No HTI colour does not rule out lightning.</p></div>
 </div></div></div></div>
@@ -3823,15 +3825,15 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
     const arrow = (s, d, c) => `<svg class="${c}" width="${s}" height="${s}" viewBox="0 0 24 24" style="transform:rotate(${d}deg)" aria-hidden="true"><path d="M12 2l6.500 9H14v11h-4V11H5.500z" fill="currentColor"/></svg>`;
     const TG = '<svg class="tg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
     const tc = (t, c) => (c ? `<span style="color:var(--t${c})">${t}</span>` : t);
-    const wC = k => (k >= 45 ? 'red' : k >= 20 ? 'amb' : k >= 10 ? 'lime' : 'grn'), sC = m => (m >= 6 ? 'red' : m >= 4 ? 'amb' : m >= 2 ? 'lime' : 'grn');
+    const wC = k => (k >= 45 ? 'red' : k >= 20 ? 'amb' : k >= 10 ? 'lime' : 'grn'), fC = n => (n.fz < 0 || n.fz > 2000 ? '' : n.fz > 1000 ? 'amb' : 'red'), sC = m => (m >= 6 ? 'red' : m >= 4 ? 'amb' : m >= 2 ? 'lime' : 'grn');
     const pc = i => (i / V * 100).toFixed(3) + '%';
     const seg = (r, t, c, x = '') => `<div class="s ${x}${/red|amb|lime|grn/.test(c) ? ' col' : ''}" style="left:${pc(r.a)};width:${pc(Math.min(V, r.b) - r.a)};--c:${c ? `var(--${c})` : 'transparent'}"><span>${t}</span></div>`;
     const gap = (t, a = 0, b = V) => seg({ a, b }, t, 'nd', 'mod');
     const bar = (r, c) => `<div class="p" style="left:${pc(r.a)};width:${pc(Math.min(V, r.b) - r.a)};--c:var(--${c})"></div>`;
-    const area = (f, max, col, g) => {                                        // filled curve; a step without data leaves a hole
-      let out = '', l = []; const y = v => 44 - Math.min(1, v / max) * 40;
-      const flush = () => { if (l.length > 1) { const s = l.map(q => q.join(' ')).join('L'); out += `<path d="M${l[0][0]} 44L${s}L${l[l.length - 1][0]} 44Z" fill="color-mix(in srgb,var(--${col}) 28%,transparent)"/><path d="M${s}" stroke="var(--${col})" stroke-width="2" vector-effect="non-scaling-stroke"/>`; } l = []; };
-      for (let i = 0; i <= V; i += 6) { const v = f(i); if (v == null) flush(); else l.push([i, y(v)]); }
+    const area = (f, max, col, g, line) => {                                  // curve, filled unless `line`; a step without data leaves a hole; col = a colour or a function of the step
+      let out = '', l = [], cc = ''; const y = v => 44 - Math.min(1, v / max) * 40, co = i => (typeof col === 'function' ? col(Math.min(V, i + 3)) : col);
+      const flush = () => { if (l.length > 1) { const s = l.map(q => q.join(' ')).join('L'); out += (line ? '' : `<path d="M${l[0][0]} 44L${s}L${l[l.length - 1][0]} 44Z" fill="color-mix(in srgb,var(--${cc}) ${cc === 'red' || cc === 'amb' ? 55 : 28}%,transparent)"/>`) + `<path d="M${s}" stroke="var(--${cc})" stroke-width="2" vector-effect="non-scaling-stroke"/>`; } l = []; };
+      for (let i = 0; i <= V; i += 6) { const v = f(i); if (v == null) { flush(); continue; } l.push([i, y(v)]); const c = co(i); if (l.length === 1) cc = c; else if (c !== cc) { flush(); l = [[i, y(v)]]; cc = c; } }
       flush();
       if (g) for (const r of runs(0, V - 1, g)) if (r.v) out += `<path d="M${r.a} ${y(r.v)}H${r.b}" stroke="var(--red)" stroke-width="2" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`;
       return `<svg class="a" viewBox="0 0 ${V} 44" preserveAspectRatio="none" fill="none" aria-hidden="true">${out}</svg>`;
@@ -3969,13 +3971,15 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       h += row('wx', 'wx', 'Weather', 'Wx', runs(0, V - 1, i => { const x = wx(i); return [x.x ? [...new Set([...x.x, ...x.xt])].join(' ') || 'Dry' : tafText(), x.m, /CB|TS|FZ/.test(x.xt.concat(x.x || []).join())]; }).map(r => seg(r, esc(r.v[0]), r.v[2] ? 'amb' : '', r.v[1] ? 'mod' : '')).join(''), n++);
       h += `<div class="row hrs" style="--i:${n++}"><button class="lab" data-x="${id}" aria-expanded="${det.has(id)}" aria-label="Aerodrome and fuel hours at ${id}, show details">${ic('clk')}<span>Hours<small class="long">${id}</small></span>${TG}</button><div class="trk">${hrsTrk()}</div><div class="rd" id="r-hrs"></div></div>${panel(id)}`;
       const wk = i => { const w = wind(Math.min(i, N)); return w && w.k; };
-      h += row('sfc', 'wind', 'Surface wind', 'Surface', area(wk, 50, 'blue', i => { const w = wind(i); return w ? w.g : 0; }) + holes(wk, noM) + arrows(i => { const w = wind(i); return w && w.d; }, i => wC(wind(i).k)), n++);
-      h += row('w2', 'wind', "Winds @2000'", "@2000'", area(i => { const m = MD(i); return m && m.w[1]; }, 50, 'blue') + holes(MD, noM) + arrows(i => { const m = MD(i); return m && m.w[0]; }, i => wC(MD(i).w[1])), n++);
-      h += row('fz', 'fz', 'Freezing level', '0°C', area(i => { const m = MD(i); return m && (m.n.fz < 0 ? m.n.top : m.n.fz); }, 6500, 'dim') + holes(MD, noM), n++);
-      h += `<div class="row ice${big ? ' big' : ''}" style="--i:${n++}"><button class="lab" id="ix" aria-expanded="${big}" aria-label="Icing, show 0 to 10,000 feet">${ic('ice')}<span>Icing<small id="ir">${big ? '0–10k' : '0–5k'} ft</small></span>${TG}</button><div class="trk" id="it">${iceTrk()}</div><div class="rd" id="r-ice"></div></div>`;
+      h += row('sfc', 'wind', 'Surface wind', 'Surface', area(wk, 50, 'blue', i => { const w = wind(i); return w ? w.g : 0; }, 1) + holes(wk, noM) + arrows(i => { const w = wind(i); return w && w.d; }, i => wC(wind(i).k)), n++);
+      h += row('w2', 'wind', "Winds @2000'", "@2000'", area(i => { const m = MD(i); return m && m.w[1]; }, 50, 'blue', null, 1) + holes(MD, noM) + arrows(i => { const m = MD(i); return m && m.w[0]; }, i => wC(MD(i).w[1])), n++);
       if (HD[id]) {
         const wv = part('waves:' + id).d;
         h += row('sea', 'sea', 'Waves', 'Waves', area(i => { const s = sea(i); return s && s[0]; }, 6, 'blue') + holes(sea, wv ? 'No data' : missing('waves:' + id)) + arrows(i => { const s = sea(i); return s && s[1]; }, i => sC(sea(i)[0])), n++);
+      }
+      h += row('fz', 'fz', 'Freezing level', '0°C', area(i => { const m = MD(i); return m && (m.n.fz < 0 ? m.n.top : Math.max(600, m.n.fz)); }, 6500, i => { const m = MD(i); return (m && fC(m.n)) || 'dim'; }) + holes(MD, noM), n++);
+      h += `<div class="row ice${big ? ' big' : ''}" style="--i:${n++}"><button class="lab" id="ix" aria-expanded="${big}" aria-label="Icing, show 0 to 10,000 feet">${ic('ice')}<span>Icing<small id="ir">${big ? '0–10k' : '0–5k'} ft</small></span>${TG}</button><div class="trk" id="it">${iceTrk()}</div><div class="rd" id="r-ice"></div></div>`;
+      if (HD[id]) {
         h += `<div class="row ice hti${hbig ? ' big' : ''}" style="--i:${n++}"><button class="lab" id="hx" aria-expanded="${hbig}" aria-label="Helicopter-triggered lightning to ${HD[id]}, show along the route">${ic('hti')}<span>HTI<small class="long">${HD[id]}</small></span>${TG}</button><div class="trk" id="ht">${htiTrk()}</div><div class="rd" id="r-hti"></div></div>`;
       }
       const ae = root.activeElement, act = ae && ae.id, ax = ae && ae.dataset && ae.classList.contains('lab') && ae.dataset.x; htmlOf.clear();
@@ -4027,7 +4031,7 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       { const A = svc(id, 'ad', i), F = svc(id, 'fuel', i), c = v => (v.s === 'open' && !v.nn ? 'grn' : v.s === 'open' || v.s === 'req' || (v.d && v.d.verify) ? 'amb' : ''), sh = v => word(v).replace('on request', 'O/R').replace('verify manually', 'verify');
         if (A.no) read('hrs', missing('hours'), ''); else read('hrs', svcN(A.d, 'ad').replace('Aerodrome', 'AD') + ' ' + sh(A), 'Fuel ' + tc(sh(F), c(F)) + (A.nn ? '<br>' + tc('check NOTAM', 'amb') : ''), null, c(A)); details(i); }
       if (w) read('sfc', d3(w.d) + ' ' + w.k + '<u> kt</u>', w.g ? 'gust ' + tc(w.g, wC(w.g)) : w.m ? 'model' : '', w.d, wC(w.k)); else read('sfc', mt, '');
-      if (m) { read('w2', d3(m.w[0]) + ' ' + m.w[1] + '<u> kt</u>', '', m.w[0], wC(m.w[1])); read('fz', fzT(m.n)); const I = iceR(i, 10000), L = big ? I : iceR(i, 5000); read('ice', SN[L.s], L.h || (I.s ? SN[I.s].toLowerCase() + ' above' : big ? '0–10,000 ft' : '0–5000 ft'), null, L.s ? SC[L.s] : ''); }
+      if (m) { read('w2', d3(m.w[0]) + ' ' + m.w[1] + '<u> kt</u>', '', m.w[0], wC(m.w[1])); read('fz', fzT(m.n), '', null, fC(m.n)); const I = iceR(i, 10000), L = big ? I : iceR(i, 5000); read('ice', SN[L.s], L.h || (I.s ? SN[I.s].toLowerCase() + ' above' : big ? '0–10,000 ft' : '0–5000 ft'), null, L.s ? SC[L.s] : ''); }
       else for (const k of ['w2', 'fz', 'ice']) read(k, mt, '');
       if (HD[id]) {
         const s = sea(i), t = htiAt(i);
@@ -4041,43 +4045,46 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
     }
 
     /* the written brief */
-    const DN = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'], dn = d => (d == null ? 'variable' : DN[Math.round(d / 45) % 8]), Cap = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
+    const DN = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'], dn = d => (d == null ? 'variable' : DN[Math.round(d / 45) % 8]), Cap = s => s.replace(/^((?:<[^>]*>)*)(.)/, (_, t, c) => t + c.toUpperCase());
     const WW = { DZRA: 'drizzle and rain', RADZ: 'rain and drizzle', RA: 'rain', DZ: 'drizzle', SHRA: 'rain showers', SHSN: 'snow showers', SHRASN: 'showers of rain and snow', SHSNRA: 'showers of snow and rain', SHGS: 'showers of small hail', SHGR: 'hail showers', SN: 'snow', RASN: 'rain and snow', SNRA: 'snow and rain', SG: 'snow grains', PL: 'ice pellets', FZRA: 'freezing rain', FZDZ: 'freezing drizzle', FZFG: 'freezing fog', BLSN: 'blowing snow', DRSN: 'drifting snow', BR: 'mist', FG: 'fog', BCFG: 'fog patches', MIFG: 'shallow fog', PRFG: 'partial fog', HZ: 'haze', VCSH: 'showers in the vicinity', VCTS: 'thunderstorms in the vicinity', CB: 'CB clouds', TCU: 'towering cumulus', TS: 'thunderstorms', TSRA: 'thunderstorms with rain', TSSN: 'thunderstorms with snow', TSGR: 'thunderstorms with hail', TSGS: 'thunderstorms with small hail' };
-    const words = l => { const a = l.map(t => (t[0] === '-' ? 'light ' : t[0] === '+' ? 'heavy ' : '') + (WW[t.replace(/^[-+]/, '')] || esc(t))); return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || ''; };
+    const words = l => { const a = l.map(t => (t[0] === '-' ? 'light ' : t[0] === '+' ? 'heavy ' : '') + (WW[t.replace(/^[-+]/, '')] || esc(t))).map((w, k) => tc(w, /CB|TS|FZ/.test(l[k]) ? 'amb' : '')); return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || ''; };
     const uz = t => { const d = new Date(t); return pad(d.getUTCDate()) + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + 'Z'; };
     function brief() {
       const a = lim(eta - bw), b = lim(eta + bw), i = lim(eta), R = [], noM = part('model:' + id).d ? 'No data.' : missing('model:' + id).replace('…', '') + '.';
       $b('bt').textContent = `${NAME[id]} ${clk(a)}–${clk(b)}`;
+      const cFc = c => tc(cF(c), cC(c)), vFc = v => tc(vF(v), vC(v)), kt = k => tc(k + ' kt', wC(k));
       const ch = (k, F) => runs(a, b, j => { const x = wx(j); return x.no ? 'no data' : F(x[k]); }).map((r, n) => (n ? `${r.v} from ${clk(r.a)}` : r.v)).join(', then ');
       const tmp = (f, g, F) => runs(a, b, j => { const x = wx(j); return !x.no && x[g] < x[f] ? x[g] : null; }).filter(r => r.v != null).map(r => `, temporarily ${F(r.v)}${r.a > a ? ' from ' + clk(r.a) : ''}${r.b <= b ? ' until ' + clk(r.b) : ''}`).join('');
-      if (vfr()) { const o = vw(i, bw), l = o.b >= 0 ? VL(RU[id])[Math.min(2, o.b)] : null; R.push([VN[RU[id]], o.b < 0 ? noM : `${VB[o.b]}${o.b === 3 ? ', above all limits' : ': ' + [o.c < l[1] ? `ceiling ${cF(o.c)} (below ${l[1]} ft)` : '', o.v < l[0] ? `visibility ${vF(o.v)} (below ${l[0]} m)` : ''].filter(Boolean).join(' and ')}.${o.m ? ' Partly model data, no TAF.' : ''}`]); }
+      if (vfr()) { const o = vw(i, bw), l = o.b >= 0 ? VL(RU[id])[Math.min(2, o.b)] : null; R.push([VN[RU[id]], o.b < 0 ? noM : `${tc(VB[o.b], VK[o.b])}${o.b === 3 ? ', above all limits' : ': ' + [o.c < l[1] ? `ceiling ${cFc(o.c)} (below ${l[1]} ft)` : '', o.v < l[0] ? `visibility ${vFc(o.v)} (below ${l[0]} m)` : ''].filter(Boolean).join(' and ')}.${o.m ? ' Partly model data, no TAF.' : ''}`]); }
       else {
-        const c = cat(i); let t = c[0] < 0 ? (S.t ? 'No TAF for this ETA. Model data only, so no alternate assessment.' : tafText().replace('…', '') + ', so no alternate assessment.') : c[0] === 3 ? 'No alternate required.' : c[0] === 2 ? `No alternate required with ${TC.FUEL}.` : (c[0] === 1 ? 'One alternate' : 'Two alternates') + ` required${c[1] ? ' (' + esc(c[1]) + ')' : ''}. `;
+        const c = cat(i); let t = c[0] < 0 ? (S.t ? 'No TAF for this ETA. Model data only, so no alternate assessment.' : tafText().replace('…', '') + ', so no alternate assessment.') : c[0] === 3 ? tc('No alternate required', 'grn') + '.' : c[0] === 2 ? tc(`No alternate required with ${TC.FUEL}`, 'lime') + '.' : tc((c[0] === 1 ? 'One alternate' : 'Two alternates') + ' required', VK[c[0]]) + `${c[1] ? ' (' + esc(c[1]) + ')' : ''}. `;
         if (c[0] === 0 || c[0] === 1) {
           const us = AL.filter(q => alt(q, i).u).slice(0, c[0] === 0 ? 2 : 1), last = us.length ? AL.indexOf(us[us.length - 1]) : 6, need2 = c[0] === 0 && us.length < 2;
-          const sk = AL.slice(0, need2 ? 6 : last).filter(q => !us.includes(q)).map(q => { const s = alt(q, i); return `${esc(q.name)} is ${s.k === 'low' ? 'below alternate minima (' + esc(s.t) + ')' : s.k === 'taf' ? 'without a TAF for the whole window' : esc(s.t)}`; });
-          t += (us.length ? 'Use ' + us.map(p => `${p.id} ${esc(p.name)}${alt(p, i).f ? ' (' + alt(p, i).f + ' at that time)' : ''}${alt(p, i).nt ? ' (' + esc(alt(p, i).nt) + ')' : ''}`).join(' and ') + (need2 ? '. No second alternate on the list is usable.' : '.') : noAlt(i) === 'check NOTAM' ? 'None can be picked without NOTAM: check NOTAM.' : 'None on the list is usable.') + (sk.length ? ' ' + sk.join('; ') + '.' : '');
+          const sk = AL.slice(0, need2 ? 6 : last).filter(q => !us.includes(q)).map(q => { const s = alt(q, i); return `${esc(q.name)} is ${s.k === 'low' ? tc('below alternate minima', 'red') + ' (' + esc(s.t) + ')' : s.k === 'taf' ? 'without a TAF for the whole window' : tc(esc(s.t), s.k === 'chk' || s.k === 'ver' ? 'amb' : '')}`; });
+          t += (us.length ? 'Use ' + us.map(p => `${tc(p.id + ' ' + esc(p.name), 'grn')}${alt(p, i).f ? ' (' + tc(alt(p, i).f, 'amb') + ' at that time)' : ''}${alt(p, i).nt ? ' (' + tc(esc(alt(p, i).nt), 'amb') + ')' : ''}`).join(' and ') + (need2 ? '. No second alternate on the list is usable.' : '.') : noAlt(i) === 'check NOTAM' ? 'None can be picked without NOTAM: ' + tc('check NOTAM', 'amb') + '.' : 'None on the list is usable.') + (sk.length ? ' ' + sk.join('; ') + '.' : '');
         }
         R.push(['Alternate', t]);
       }
       const dz = [S, ...AL].flatMap(s => s.g.filter(g => g.off).map(g => `${s.id} ${g.k} ${clk(g.a)}–${clk(g.b)} ${esc(g.x)}`));
       if (dz.length) R.push(['Disregarded', dz.join('; ') + ". Commander's choice."]);
-      R.push(['Ceiling', Cap(ch('c', cF)) + tmp('c', 'ct', cF) + '.'], ['Visibility', Cap(ch('v', vF)) + tmp('v', 'vt', vF) + '.']);
+      R.push(['Ceiling', Cap(ch('c', cFc)) + tmp('c', 'ct', cFc) + '.'], ['Visibility', Cap(ch('v', vFc)) + tmp('v', 'vt', vFc) + '.']);
       const q = runs(a, b, j => wx(j).x || ['?']).map((r, k) => (r.v[0] === '?' ? 'no TAF' : words(r.v) || 'no significant weather') + (k ? ' from ' + clk(r.a) : '')).join(', then '), u = runs(a, b, j => wx(j).xt).filter(r => r.v.length).map(r => `${words(r.v)}${r.a > a ? ' from ' + clk(r.a) : ''}${r.b <= b ? ' until ' + clk(r.b) : ''}`).join(', ');
       R.push(['Weather', Cap(q) + (u ? '. Temporarily ' + u : '') + '.']);
       R.push([0, 'At ETA ' + clk(eta)]);
       for (const k of ['ad', 'fuel']) {
         const v = svc(id, k, i), d = v.d; if (v.no) { if (k === 'ad') R.push(['Hours', missing('hours').replace('…', '') + '.']); continue; }
         const L = d ? (d.limits || []).filter(l => !l.info).map(l => (l.closed ? 'Closed: ' : 'Restriction: ') + esc(l.t) + ' (NOTAM ' + esc(l.id) + ').') : [];
-        R.push([d && k === 'ad' && d.svc !== 'AD' ? esc(d.svc) + ' hours' : svcN(d, k), Cap(stateT(id, k, i)) + (d && srcT(d) ? ' (' + esc(srcT(d)) + ')' : '') + '.' + (d && d.verify ? ' ' + esc(d.verify.join('; ')) + '.' : '') + (d && d.holiday ? ' ' + esc(d.holiday) + ': hours may not apply.' : '') + (L.length ? ' ' + L.join(' ') : '') + (d && d.notes ? ' ' + d.notes.map(q => esc(q.t)).join('. ') + '.' : '') + (v.nn ? ' NOTAM coverage unavailable.' : '')]);
+        R.push([d && k === 'ad' && d.svc !== 'AD' ? esc(d.svc) + ' hours' : svcN(d, k), Cap(stateT(id, k, i).replace(/^(open|on request|verify manually)/, w => tc(w, w === 'open' && !v.nn ? 'grn' : 'amb'))) + (d && srcT(d) ? ' (' + esc(srcT(d)) + ')' : '') + '.' + (d && d.verify ? ' ' + esc(d.verify.join('; ')) + '.' : '') + (d && d.holiday ? ' ' + esc(d.holiday) + ': hours may not apply.' : '') + (L.length ? ' ' + L.join(' ') : '') + (d && d.notes ? ' ' + d.notes.map(q => esc(q.t)).join('. ') + '.' : '') + (v.nn ? ' NOTAM coverage unavailable.' : '')]);
       }
       const w = wind(i), m = MD(i);
-      R.push(['Surface wind', w ? Cap(dn(w.d)) + ' ' + w.k + ' kt' + (w.g ? ', gusting ' + w.g : '') + (w.m ? ' (model)' : '') + '.' : noM], ["Winds @2000'", m ? Cap(dn(m.w[0])) + ' ' + m.w[1] + ' kt.' : noM], ['Freezing level', m ? fzT(m.n) + '.' : noM]);
-      if (m) { const l = iceR(i, 5000), I = iceR(i, 10000); R.push(['Icing', I.s ? (l.s ? SN[l.s] + ' at ' + l.h : 'None at 0–5000 ft') + '. Up to 10,000 ft: ' + SN[I.s].toLowerCase() + ', ' + I.h + '.' : 'None at 0–10,000 ft.']); } else R.push(['Icing', noM]);
+      R.push(['Surface wind', w ? Cap(dn(w.d)) + ' ' + kt(w.k) + (w.g ? ', gusting ' + kt(w.g) : '') + (w.m ? ' (model)' : '') + '.' : noM], ["Winds @2000'", m ? Cap(dn(m.w[0])) + ' ' + kt(m.w[1]) + '.' : noM]);
+      const no = k => (part(k).d ? 'No data for this time.' : missing(k).replace('…', '') + '.'), s = HD[id] && sea(i);
+      if (HD[id]) R.push(['Waves', s ? tc(s[0].toFixed(1) + ' m', sC(s[0])) + ' from the ' + dn(s[1]) + '. Highest within 15 NM of ' + HD[id] + '.' : no('waves:' + id)]);
+      R.push(['Freezing level', m ? tc(fzT(m.n), fC(m.n)) + '.' : noM]);
+      if (m) { const l = iceR(i, 5000), I = iceR(i, 10000); R.push(['Icing', I.s ? (l.s ? tc(SN[l.s], SC[l.s]) + ' at ' + l.h : 'None at 0–5000 ft') + '. Up to 10,000 ft: ' + tc(SN[I.s].toLowerCase(), SC[I.s]) + ', ' + I.h + '.' : 'None at 0–10,000 ft.']); } else R.push(['Icing', noM]);
       if (HD[id]) {
-        const s = sea(i), t = htiAt(i), no = k => (part(k).d ? 'No data for this time.' : missing(k).replace('…', '') + '.');
-        R.push(['Waves', s ? s[0].toFixed(1) + ' m from the ' + dn(s[1]) + '. Highest within 15 NM of ' + HD[id] + '.' : no('waves:' + id)]);
-        R.push(['HTI to ' + HD[id], !t ? (part('hti:' + id).d ? 'No chart for this time.' : no('hti:' + id)) : t.s || t.t ? (t.s ? HN[t.s] + (t.up ? ' at night (chart: ' + t.raw + ')' : '') + ', ' + t.d + ' from ' + id + ' along the route.' : '') + (t.t ? (t.s ? ' ' : '') + TN[t.t] + (t.s ? ' also on the route' : ', ' + t.d + ' from ' + id + ' along the route') + '.' : '') : 'None shown on the chart.']);
+        const t = htiAt(i);
+        R.push(['HTI to ' + HD[id], !t ? (part('hti:' + id).d ? 'No chart for this time.' : no('hti:' + id)) : t.s || t.t ? (t.s ? chip(HN[t.s], HC[t.s]) + (t.up ? ' at night (chart: ' + t.raw + ')' : '') + ', ' + t.d + ' from ' + id + ' along the route.' : '') + (t.t ? (t.s ? ' ' : '') + chip(TN[t.t], TCOL[t.t]) + (t.s ? ' also on the route' : ', ' + t.d + ' from ' + id + ' along the route') + '.' : '') : 'None shown on the chart.']);
       }
       $b('dl').innerHTML = R.map(r => (r[0] === 0 ? `<dt class="at">${r[1]}</dt><dd class="at"></dd>` : `<dt>${r[0]}</dt><dd>${r[1]}</dd>`)).join('');
       const iss = S.t && (/\b\d{6}Z\b/.exec(S.t.raw) || [])[0], md = part('model:' + id).d, wv = part('waves:' + id).d, ht = part('hti:' + id).d, hr = part('hours').d;

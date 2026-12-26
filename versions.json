@@ -1,7 +1,7 @@
 {
  "files": {
   "index.html": {
-   "current": 31,
+   "current": 32,
    "versions": [
     {
      "v": 1,
@@ -289,6 +289,15 @@
      "note": "Dashboard 1.31 / TAF Timeline v1.33: Base brief with full NOTAM hours: Hours lane (aerodrome/ATS and Jet A-1) with details per base and per Bergen alternate, 'Check NOTAM' alternates never picked without NOTAM data, health status of the hours sources, fuel unknown no longer shown as no fuel; explanation is a collapsible colour legend. api/brief.js part=hours extended. WxWindow unchanged.",
      "bytes": 4626989,
      "sha": "5f37cf052b59dbf7519422e634ff80d5a681daed6022f2e70579eea75a8f83cb"
+    },
+    {
+     "v": 32,
+     "label": "1.32",
+     "file": "versions/index.v32.html",
+     "archived": "2026-12-26",
+     "note": "Dashboard 1.32 / TAF Timeline v1.34: Base brief: Waves lane below Winds @2000', wind lanes as lines without fill, freezing level amber at 2000 ft or below and red at 1000 ft or below, values in the written brief in the lane colours, legend updated. WxWindow unchanged.",
+     "bytes": 4628373,
+     "sha": "4a1691791cdfb7e6ebbcebd53ec4afcde1da71d440eb6aaae4bb5ed9c0413d26"
     }
    ]
   },
