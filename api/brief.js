@@ -2,7 +2,7 @@
 //   GET /api/brief?part=model&base=ENBR   MEPS point forecast, hourly (wind 10 m and 2000 ft, freezing level, icing, cloud base, visibility)
 //   GET /api/brief?part=waves&base=ENBR   highest significant wave height within 15 NM of Holmengrå / Fruholmen (none for ENTC)
 //   GET /api/brief?part=hti&base=ENBR     helicopter-triggered lightning along the LOS route, read from MET Norway's charts (none for ENTC)
-//   GET /api/brief?part=hours             opening and fuel hours of the Bergen alternates, as open periods in epoch ms
+//   GET /api/brief?part=hours             aerodrome and Jet A-1 hours (NOTAM + AIP) of the bases and the Bergen alternates, with the health of each source
 // All times are epoch ms (UTC). Each part is fetched and cached on its own, so one source that is down never blocks the others.
 // An error is answered with 502 and never cached.
 import { inflateSync } from 'node:zlib';
@@ -185,7 +185,7 @@ async function hti(base, now) {
 }
 
 /* ---------- opening and fuel hours (NOTAM service of the calculator repo, or its AIP file; read only) ---------- */
-const ALTS = ['ENSO', 'ENHD', 'ENZV', 'ENFL', 'ENAL', 'ENKB'];
+const ADS = ['ENBR', 'ENTC', 'ENHF', 'ENSO', 'ENHD', 'ENZV', 'ENFL', 'ENAL', 'ENKB'];
 const DAY = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'], DN = DAY.join('|');
 // "MON - FRI: 0500 - 1835 (0400 - 1735), SAT: CLOSED": UTC, winter first, summer time in brackets. Returns 7 lists (Mon..Sun) of [from, to] minutes, or null when it cannot be read.
 export function parseHours(txt, summer) {
@@ -201,44 +201,61 @@ export function parseHours(txt, summer) {
   return seen.size === 7 ? out : null;
 }
 const isSummer = t => { const f = o => +new Intl.DateTimeFormat('en-GB', { timeZone: o, hour: '2-digit', hourCycle: 'h23' }).format(t); return (f('Europe/Oslo') - f('UTC') + 24) % 24 === 2; };
-export function openPeriods(txt, now) {             // open periods in epoch ms from yesterday to three days ahead; null = the hours cannot be read
-  const d0 = Math.floor(now / 864e5) * 864e5, out = [];
-  for (let k = -1; k <= 3; k++) {
-    const d = d0 + k * 864e5, w = parseHours(txt, isSummer(d + 12 * H)); if (!w) return null;
-    for (const [a, b] of w[(new Date(d).getUTCDay() + 6) % 7]) { const f = d + a * 60e3, t = d + b * 60e3, l = out[out.length - 1]; if (l && l[1] >= f) l[1] = Math.max(l[1], t); else out.push([f, t]); }
+// Every service (ad, fuel) of every aerodrome comes out as { open, unk, days }: open periods and undecided periods in epoch ms, and the
+// published details per UTC day. A day marked "verify", or without clear hours, is undecided: never open, never closed.
+const M1 = 60e3, DAYMS = 864e5, KEEP = ['state', 'p', 'svc', 'src', 'ids', 'verify', 'limits', 'notes', 'rmk', 'holiday', 'outside', 'also', 'raw'];
+const KNOWN = ['sched', 'h24', 'clsd', 'nil', 'or', 'ppr'], MAXAGE = 24 * H;
+const join = l => l.sort((x, y) => x[0] - y[0]).reduce((o, x) => { const p = o[o.length - 1]; if (p && x[0] <= p[1]) p[1] = Math.max(p[1], x[1]); else o.push([...x]); return o; }, []);
+const cut = (l, a, b) => l.flatMap(([x, y]) => (b <= x || a >= y ? [[x, y]] : [[x, a], [b, y]].filter(q => q[1] > q[0])));
+export function service(days, k) {                    // days: { 'YYYY-MM-DD': { ad, fuel } }
+  let open = [], unk = [], shut = []; const out = {};
+  for (const [day, x] of Object.entries(days)) {
+    const t0 = Date.parse(day + 'T00:00:00Z'), h = x[k], ms = p => [t0 + p[0] * M1, t0 + p[1] * M1];
+    if (!h) { unk.push([t0, t0 + DAYMS]); continue; }
+    out[day] = Object.fromEntries(KEEP.filter(q => h[q] != null).map(q => [q, h[q]]));
+    if (!h.verify && KNOWN.includes(h.state)) open.push(...h.p.map(ms)); else unk.push([t0, t0 + DAYMS]);
+    for (const l of h.limits || []) if (l.closed) shut.push(...l.w.map(ms));
   }
-  return out;
+  open = join(open); for (const [a, b] of shut) open = cut(open, a, b);       // a closure also ends hours that run past midnight
+  return { open, unk: join(unk), days: out };
 }
-// The aw169-hours Worker (calculator repo): NOTAM + AIP hours per UTC day, public holidays included. A day it marks "verify", or has no clear hours for, goes in
-// `unk` and is never shown as open; O/R and PPR count as closed; `note` = open, but the pilot must check something.
-export function fromWorker(d) {
-  const ad = {}, M1 = 60e3;
-  const join = l => l.sort((x, y) => x[0] - y[0]).reduce((o, x) => { const p = o[o.length - 1]; if (p && x[0] <= p[1]) p[1] = Math.max(p[1], x[1]); else o.push([...x]); return o; }, []);
-  for (const id of ALTS) {
-    const a = d.aerodromes[id], o = { ats: [], fuel: [], unk: [], note: [] };
-    if (!a || !a.days) { ad[id] = { ats: null, fuel: null, unk: [], note: [] }; continue; }
-    for (const [day, x] of Object.entries(a.days)) {
-      const t0 = Date.parse(day + 'T00:00:00Z'), ms = p => [t0 + p[0] * M1, t0 + p[1] * M1];
-      const known = h => h && !h.verify && ['sched', 'h24', 'clsd', 'nil', 'or', 'ppr'].includes(h.state);
-      if (known(x.ad)) o.ats.push(...x.ad.p.map(ms)); else o.unk.push([t0, t0 + 1440 * M1]);
-      if (known(x.fuel)) o.fuel.push(...x.fuel.p.map(ms));
-      for (const l of (x.ad && x.ad.limits) || []) if (!l.info && !l.closed) for (const w of l.w) o.note.push([...ms(w), 'NOTAM ' + l.id + ' restriction']);
-      if (x.ad && x.ad.holiday && x.ad.p.length) o.note.push([t0, t0 + 1440 * M1, 'public holiday, check hours']);
+export function fromWorker(d, now) {
+  const from = new Date(now - DAYMS).toISOString().slice(0, 10), to = new Date(now + 3 * DAYMS).toISOString().slice(0, 10), ad = {}, notams = {};
+  for (const id of ADS) {
+    const a = d.aerodromes[id], days = Object.fromEntries(Object.entries((a && a.days) || {}).filter(([k]) => k >= from && k <= to));
+    ad[id] = { cov: !!(a && a.cov), ad: service(days, 'ad'), fuel: service(days, 'fuel') };
+    for (const x of Object.values(days)) for (const h of [x.ad, x.fuel]) if (h) for (const n of [...(h.ids || []), ...(h.limits || []).map(l => l.id), ...(h.also ? [h.also.id] : [])]) if (d.notams && d.notams[n]) notams[n] = d.notams[n];
+  }
+  return { ad, notams };
+}
+function fromAip(fields, now) {                         // AIP hours alone: never NOTAM coverage
+  const ad = {}, d0 = Math.floor(now / DAYMS) * DAYMS;
+  for (const id of ADS) {
+    const f = (fields || {})[id] || {}, days = {};
+    for (let k = -1; k <= 3; k++) {
+      const t = d0 + k * DAYMS, one = (e, svc) => {
+        const hr = String((e && e.hr) || ''), w = hr ? parseHours(hr, isSummer(t + 12 * H)) : null, p = w && w[(new Date(t).getUTCDay() + 6) % 7];
+        const state = p ? (/^\s*H24/i.test(hr) ? 'h24' : p.length ? 'sched' : 'clsd') : !hr ? 'none' : /\bPPR\b|prior permission/i.test(hr) ? 'ppr' : /\bO\/R\b/i.test(hr) ? 'or' : /^\s*NIL\b/i.test(hr) ? 'nil' : 'text';
+        return { state, p: p || [], svc, src: state === 'none' ? 'NONE' : 'AIP', ...(p || !hr ? {} : { raw: hr.slice(0, 200) }), ...(e && e.rmk ? { rmk: String(e.rmk).slice(0, 300) } : {}) };
+      };
+      days[new Date(t).toISOString().slice(0, 10)] = { ad: one(f.ats, 'ATS'), fuel: one(f.fuel, 'FUEL') };
     }
-    ad[id] = { ats: join(o.ats), fuel: join(o.fuel), unk: join(o.unk), note: o.note };
+    ad[id] = { cov: false, ad: service(days, 'ad'), fuel: service(days, 'fuel') };
   }
-  return ad;
+  return { ad, notams: {} };
 }
+let lastSet = null;                                   // the last good answer, used while the Worker cannot be reached
 async function hours(now) {
+  let down = '';
   try {
     const d = await (await get('https://aw169-hours.tom-ostrem-airlift-github.workers.dev/hours', 8000)).json();
-    if (d.v !== 1 || !d.aerodromes || now - d.fetched > 24 * H) throw new Error('hours: no current NOTAM set');
-    return { src: 'NOTAM', issued: d.issued, old: now - d.fetched > 7 * H, revised: String((d.aip && d.aip.revised) || '').slice(0, 40), ad: fromWorker(d) };
-  } catch (e) { console.warn('aw169-hours not used: ' + e.message); }
-  const j = await (await get('https://raw.githubusercontent.com/tomandreas/Airlift-AW169Calculator/main/data/ops_hours.json', 10000)).json();   // fallback: AIP hours only
-  const ad = {};
-  for (const id of ALTS) { const f = j.fields && j.fields[id]; ad[id] = { ats: f ? openPeriods(f.ats && f.ats.hr, now) : null, fuel: f ? openPeriods(f.fuel && f.fuel.hr, now) : null, unk: [], note: [] }; }
-  return { src: 'AIP', revised: String(j.revised || '').slice(0, 40), ad };
+    if (d.v !== 1 || !d.aerodromes || !(d.fetched > 0)) throw new Error('The answer could not be read');
+    lastSet = d;
+  } catch (e) { down = String(e.message || e).replace(/https?:\S+/g, '').slice(0, 120); console.warn('aw169-hours: ' + down); }
+  const d = lastSet, health = d && { run: d.lastRun, runOk: !!d.lastRunOk, runWhy: String(d.lastRunWhy || '').slice(0, 200), src: d.health || {} };
+  if (d && now - d.fetched <= MAXAGE) return { src: 'NOTAM', down, health, issued: d.issued, got: d.fetched, revised: String((d.aip && d.aip.revised) || '').slice(0, 40), aipAt: Date.parse(d.aip && d.aip.fetched) || null, ...fromWorker(d, now) };
+  const j = await (await get('https://raw.githubusercontent.com/tomandreas/Airlift-AW169Calculator/main/data/ops_hours.json', 10000)).json();
+  return { src: 'AIP', down, health, issued: null, got: d ? d.fetched : null, revised: String(j.revised || '').slice(0, 40), aipAt: Date.parse(j.fetched) || null, ...fromAip(j.fields, now) };
 }
 
 /* ---------- handler ---------- */
@@ -249,11 +266,11 @@ export default async function handler(req, res) {
   const now = Date.now(), key = part + (P.bases ? ':' + base : ''), hour = Math.floor(now / H);
   try {
     let c = mem.get(key);
-    if (!c || c.hour !== hour || now - c.t > P.ttl * 1000) {
+    if (!c || c.hour !== hour || now - c.t > (c.data.down ? 120 : P.ttl) * 1000) {
       if (!inflight.has(key)) inflight.set(key, P.f(base, now).then(data => { const v = { t: now, hour, data }; mem.set(key, v); return v; }).finally(() => inflight.delete(key)));
       c = await inflight.get(key);
     }
-    res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${P.ttl}, stale-while-revalidate=${P.swr || P.ttl}`);
+    res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${c.data.down ? 120 : P.ttl}, stale-while-revalidate=${c.data.down ? 60 : P.swr || P.ttl}`);
     return res.status(200).json({ part, base: P.bases ? base : undefined, fetchedAt: c.t, ...c.data });
   } catch (e) {
     res.setHeader('Cache-Control', 'no-store');

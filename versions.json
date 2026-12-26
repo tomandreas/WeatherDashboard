@@ -1,7 +1,7 @@
 {
  "files": {
   "index.html": {
-   "current": 30,
+   "current": 31,
    "versions": [
     {
      "v": 1,
@@ -280,6 +280,15 @@
      "note": "Dashboard 1.30 / TAF Timeline v1.32: Base brief, a collapsible section at the top of the TAF page (Bergen, Tromsø, Hammerfest) with a timeline and an ETA line linked to the ETA slider, flight rules per base, Bergen alternates with opening hours (NOTAM + AIP), ceiling, visibility, weather, winds, freezing level, icing, waves, HTI and a written brief. New Vercel function api/brief.js. WxWindow unchanged.",
      "bytes": 4608962,
      "sha": "666efe3a02017d99932369025267323ab8fc8d1d52c64b323ceb7e5d627b689f"
+    },
+    {
+     "v": 31,
+     "label": "1.31",
+     "file": "versions/index.v31.html",
+     "archived": "2026-12-26",
+     "note": "Dashboard 1.31 / TAF Timeline v1.33: Base brief with full NOTAM hours: Hours lane (aerodrome/ATS and Jet A-1) with details per base and per Bergen alternate, 'Check NOTAM' alternates never picked without NOTAM data, health status of the hours sources, fuel unknown no longer shown as no fuel; explanation is a collapsible colour legend. api/brief.js part=hours extended. WxWindow unchanged.",
+     "bytes": 4626989,
+     "sha": "5f37cf052b59dbf7519422e634ff80d5a681daed6022f2e70579eea75a8f83cb"
     }
    ]
   },
