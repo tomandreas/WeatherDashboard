@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="page-version" content="1.33">
+<meta name="page-version" content="1.34">
 <meta name="loome-version" content="1.9">
 <title>WeatherDashboard</title>
 <meta name="description" content="TAF timeline and LOOME Night Ops side by side.">
@@ -975,7 +975,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
 </head>
 <body>
 <div class="wd" id="wd" data-tab="taf">
-<header class="wd-top"><span class="wd-name" title="WeatherDashboard 1.33 (frosted glass) with TAF Timeline v1.35, LOOME Night Ops v1.9 and Vessels v1.19">Weather<b>Dashboard</b><span class="wd-v">v1.33</span></span><span class="wd-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><button class="wd-sw" id="wdTheme" role="switch" aria-checked="true" aria-label="Dark theme" title="Light or dark theme"><span></span></button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></header>
+<header class="wd-top"><span class="wd-name" title="WeatherDashboard 1.34 (frosted glass) with TAF Timeline v1.36, LOOME Night Ops v1.9 and Vessels v1.19">Weather<b>Dashboard</b><span class="wd-v">v1.34</span></span><span class="wd-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><button class="wd-sw" id="wdTheme" role="switch" aria-checked="true" aria-label="Dark theme" title="Light or dark theme"><span></span></button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></header>
 <div class="wd-tabs" role="tablist" aria-label="Apps"><button role="tab" data-tab="taf" aria-controls="pane-taf" aria-selected="true">TAF Timeline</button><button role="tab" data-tab="loome" aria-controls="pane-loome" aria-selected="false" tabindex="-1">LOOME Night Ops</button><button role="tab" data-tab="ves" aria-controls="pane-ves" aria-selected="false" tabindex="-1">Vessels</button></div>
 <section class="wd-pane" id="pane-taf" role="tabpanel" aria-label="TAF Timeline"><div class="wd-scroll" id="scroll-taf"><div id="taf-root">
 
@@ -1019,7 +1019,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
     </div>
   </div>
 
-  <div class="version">TAF Timeline v1.35</div>
+  <div class="version">TAF Timeline v1.36</div>
 </div>
 
 <div class="wrap" id="editView" hidden>
@@ -3647,6 +3647,7 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
 .lg ul{list-style:none;margin:0;padding:0}.lg li{display:flex;align-items:center;gap:10px;min-height:24px}.lg li i{flex:none;width:26px;height:16px;border-radius:4px;background:var(--c,var(--well));border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}.lg li i.hx{background:repeating-linear-gradient(135deg,var(--well) 0 4px,color-mix(in srgb,var(--ink) 30%,transparent) 4px 6px)}.lg li i.th{height:6px;border:0}.lg li i.k1,.lg li i.k2{background:color-mix(in srgb,var(--blue) 42%,transparent)}.lg li i.k2{background:color-mix(in srgb,var(--blue) 15%,transparent);border:1px dashed var(--blue)}
 :host([nar]) .lg{grid-template-columns:minmax(0,1fr)}:host([nar]) .di{padding:10px 12px}:host([nar]) .sub .lab{gap:0}:host([nar]) .hrs .lab small{display:none}
 #dl dd span{font-weight:600}
+.nw{margin:10px 0 14px;border-left:4px solid var(--c)}.nw[hidden]{display:none}.nw p{margin:0 0 4px;overflow-wrap:anywhere}
 
 @media print{:host{break-inside:avoid}}</style><section class="card" aria-label="Base brief">
 <button class="head" id="fold" aria-expanded="true" aria-controls="body"><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Base brief</h2><span class="sum" id="sum"></span></button>
@@ -3654,6 +3655,7 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
 <div class="top"><div class="tabs" role="tablist" aria-label="Base"><i></i><button role="tab" id="t0">Bergen</button><button role="tab" id="t1">Tromsø</button><button role="tab" id="t2">Hammerfest</button></div>
 <div class="win"><span><i class="k1"></i><span id="w1"></span></span><span><i class="k2"></i><span id="w2"></span></span></div></div>
 <div class="vsw" id="vsw" role="radiogroup" aria-label="Flight rules"><button role="radio" data-v="ifr">IFR</button><button role="radio" data-v="day">VFR Day</button><button role="radio" data-v="mpt">VFR Night<br>MPT</button><button role="radio" data-v="police">VFR Night<br>Police</button></div>
+<div class="di nw" id="nw" role="status" hidden></div>
 <div class="chart" id="chart"><div class="lanes" id="lanes"></div>
 <div class="ov" id="ov"><div class="clip"><div class="b b2"><span>−2h</span><span>+2h</span></div><div class="b b1"><span>−1h</span><span>+1h</span></div></div><div class="ln"></div>
 <div class="eta" id="eta" role="slider" tabindex="0" aria-label="ETA" aria-valuemin="0" aria-valuemax="1080"><span><small>ETA</small><b id="et" style="font-weight:400"></b></span></div>
@@ -3664,7 +3666,7 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
 <div class="gp"><button class="gh" id="lh" aria-expanded="false" aria-controls="lf"><span>Explanation and colours</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="fold shut" id="lf" inert><div><div class="lg">
 <div><h4>Time windows</h4><ul><li><i class="k1"></i>ETA ±1 h</li><li><i class="k2"></i>ETA ±2 h</li></ul><p>For alternate or VFR minima, ceiling, visibility and weather.</p><p>All other values are at the ETA.</p></div>
 <div><h4>Timeline</h4><ul><li><i class="hx"></i>Model data, no TAF</li><li><i class="th" style="--c:var(--amb)"></i>Thin bar: temporary weather</li></ul><p>Arrows point the way the wind and waves move.</p></div>
-<div><h4>Opening hours</h4><ul><li><i style="--c:var(--grn)"></i>Open</li><li><i style="--c:var(--nd)"></i>Closed</li><li><i style="--c:var(--amb)"></i>On request, verify or check NOTAM</li></ul><p>Top half: aerodrome or ATS. Bottom half: Jet A-1.</p><p>NOTAM hours override AIP hours.</p></div>
+<div><h4>Opening hours</h4><ul><li><i style="--c:var(--grn)"></i>Open</li><li><i style="--c:var(--nd)"></i>Closed</li><li><i style="--c:var(--amb)"></i>On request, verify or check NOTAM</li></ul><p>Top half: aerodrome or ATS. Bottom half: Jet A-1.</p><p>NOTAM hours override AIP hours.</p><p>Bergen is open H24 with own fuel: only NOTAM that close (red) or restrict it (amber) are shown, above the timeline.</p></div>
 <div><h4>Wind arrows</h4><ul><li><i style="--c:var(--grn)"></i>Below 10 kt</li><li><i style="--c:var(--lime)"></i>10–20 kt</li><li><i style="--c:var(--amb)"></i>20–45 kt</li><li><i style="--c:var(--red)"></i>45 kt or more</li></ul></div>
 <div><h4>Waves</h4><ul><li><i style="--c:var(--grn)"></i>Below 2 m</li><li><i style="--c:var(--lime)"></i>2–4 m</li><li><i style="--c:var(--amb)"></i>4–6 m</li><li><i style="--c:var(--red)"></i>6 m or more</li></ul><p>Highest within 15 NM.</p></div>
 <div><h4>Freezing level</h4><ul><li><i style="--c:color-mix(in srgb,var(--dim) 28%,transparent)"></i>Above 2000 ft</li><li><i style="--c:var(--amb)"></i>2000–1000 ft</li><li><i style="--c:var(--red)"></i>1000 ft to surface</li></ul><p>Lowest within 5 NM of the LOS route.</p><p>Tromsø: of the airport.</p></div>
@@ -3906,6 +3908,8 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       const p = q.open.find(z => z[0] > t); return word(v) + (p && v.s === 'shut' && !q.unk.some(u => u[0] < p[0] && u[1] > t) ? ', opens ' + day(p[0]) + hhmm(p[0]) : '');
     };
     const srcT = d => (d.src === 'NONE' ? '' : d.src === 'AIP' ? 'AIP' : 'NOTAM ' + (d.ids || []).join(', ') + (d.src === 'NOTAM' ? '' : ' and AIP'));
+    const zt = z => { const q = new Date(z); return pad(q.getUTCDate()) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][q.getUTCMonth()] + ' ' + uh(z); };
+    const rawT = ids => { const h = HRS(), raw = ids.filter(q => h && h.notams[q]).map(q => { const z = h.notams[q]; return '<pre>' + esc(q) + '  ' + zt(z.from) + ' to ' + (z.to ? zt(z.to) + (z.est ? ' EST' : '') : 'PERM') + ' UTC' + (z.sched ? '\n' + esc(z.sched) : '') + '\n' + esc(z.t) + '</pre>'; }).join(''); return raw && '<details><summary>Original NOTAM text' + LK + '</summary>' + raw + '</details>'; };
     const detail = (x, i) => {                                                // everything published for the UTC day of the ETA
       const h = HRS(); if (!h || !h.ad[x]) return '<p>' + (HRS() ? 'No published hours.' : missing('hours')) + '</p>';
       const t = T0 + i * MIN5, key = dayOf(t), t0 = Date.parse(key + 'T00:00:00Z'), ids = new Set(), w = (c, s) => '<span class="' + c + '">' + s + '</span>', full = l => l.w.length === 1 && l.w[0][0] <= 0 && l.w[0][1] >= 1440;
@@ -3924,9 +3928,35 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
         if (d.raw) m.push(w('', 'AIP text: ' + esc(d.raw))); if (d.rmk) m.push(w('', 'AIP: ' + esc(d.rmk)));
         return '<dt>' + (k === 'ad' && d.svc !== 'AD' ? esc(d.svc) : n) + '</dt><dd>' + (hrs ? w('hv', hrs) : '') + m.join('') + '</dd>';
       }).join('');
-      const zt = z => { const q = new Date(z); return pad(q.getUTCDate()) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][q.getUTCMonth()] + ' ' + uh(z); };
-      const raw = [...ids].filter(q => h.notams[q]).map(q => { const z = h.notams[q]; return '<pre>' + esc(q) + '  ' + zt(z.from) + ' to ' + (z.to ? zt(z.to) + (z.est ? ' EST' : '') : 'PERM') + ' UTC' + (z.sched ? '\n' + esc(z.sched) : '') + '\n' + esc(z.t) + '</pre>'; }).join('');
-      return '<b>' + x + ' ' + esc(NAME[x] || (AERO_DATA.ap[x] ? AERO_DATA.ap[x].n.split('/').pop() : '')) + ', ' + zt(t0).slice(0, 6) + ' UTC</b>' + (h.ad[x].cov ? '' : w('w', 'NOTAM coverage unavailable' + (h.src === 'AIP' ? ': these are AIP hours only' : ''))) + '<dl>' + o + '</dl>' + (raw ? '<details><summary>Original NOTAM text' + LK + '</summary>' + raw + '</details>' : '');
+      const raw = rawT([...ids]);
+      return '<b>' + x + ' ' + esc(NAME[x] || (AERO_DATA.ap[x] ? AERO_DATA.ap[x].n.split('/').pop() : '')) + ', ' + zt(t0).slice(0, 6) + ' UTC</b>' + (h.ad[x].cov ? '' : w('w', 'NOTAM coverage unavailable' + (h.src === 'AIP' ? ': these are AIP hours only' : ''))) + '<dl>' + o + '</dl>' + raw;
+    };
+    // Bergen is open H24 and has its own fuel tank (Tom, 2026-12-26): no hours are shown, only NOTAM that close or restrict it in the period on the timeline.
+    const NOHRS = new Set(['ENBR']);
+    const adWarn = x => {                                                     // [{ c, h, t, ids, w: [[from, to], …] }], times in ms
+      const h = HRS(), q = h && h.ad[x]; if (!q) return [];
+      const A = T0, B = T0 + V * MIN5, by = new Map(); let end = 0;
+      const put = (c, hd, t, ids, w) => { const k = hd + '|' + t + '|' + ids.join(); if (!by.has(k)) by.set(k, { c, h: hd, t, ids, w: [] }); const o = by.get(k).w; for (const [a, b] of w) { const l = o[o.length - 1]; if (l && a <= l[1]) l[1] = Math.max(l[1], b); else o.push([a, b]); } };
+      for (let z = Date.parse(dayOf(A) + 'T00:00:00Z'); z < B; z += 24 * HOUR) {
+        const d = q.ad.days[dayOf(z)]; if (!d) continue; end = z + 24 * HOUR; const ms = p => p.map(([a, b]) => [z + a * M, z + b * M]);
+        const rest = (p, cut) => { let o = [[0, 1440]]; for (const [a, b] of [...p, ...cut]) o = o.flatMap(([c, e]) => [[c, Math.min(e, a)], [Math.max(c, b), e]].filter(v => v[1] > v[0])); return ms(o); }, n = v => (v === 'AD' ? '' : ' ' + v);
+        const L = (d.limits || []).filter(l => !l.info), cl = L.filter(l => l.closed).flatMap(l => l.w);
+        for (const l of L) put(l.closed ? 'red' : 'amb', l.closed ? 'closed' : 'restriction', l.t, [l.id], ms(l.w));
+        if (d.verify) put('amb', 'NOTAM: verify manually', d.verify.join('; '), d.ids || [], ms([[0, 1440]]));
+        else if (d.src !== 'AIP' && d.src !== 'NONE') { const g = rest(d.p || [], cl); if (g.length) put(['or', 'ppr'].includes(d.state) ? 'amb' : 'red', (n(d.svc) + ' ' + ({ or: 'on request', ppr: 'prior permission required' }[d.state] || 'closed')).trim(), '', d.ids || [], g); }
+        if (d.also && d.also.p) { const g = rest(d.also.p, cl); if (g.length) put('amb', (n(d.also.svc) + ' closed').trim(), '', [d.also.id], g); }
+      }
+      return [...by.values()].map(o => ({ ...o, w: o.w.filter(v => v[1] > A && v[0] < B) })).filter(o => o.w.length).map(o => ({ ...o, end }));
+    };
+    const warnT = (x, o) => {                                                 // "ENBR closed 23:00–05:00 (NOTAM E1234/26): text"
+      const day = t => (dayOf(t + offMs(t)) === dayOf(T0 + offMs(T0)) ? '' : WDL(t) + ' '), at = t => day(t) + hhmm(t);
+      const w = o.w.map(([a, b]) => (a <= T0 ? (b >= o.end ? '' : 'until ' + at(b)) : b >= o.end ? 'from ' + at(a) : at(a) + '–' + (day(a) === day(b) ? hhmm(b) : at(b)))).filter(Boolean).join(' and ');
+      return '<b style="color:var(--t' + o.c + ')">' + x + ' ' + esc(o.h) + (w ? ' ' + w : '') + '</b>' + (o.ids.length ? ' (NOTAM ' + esc(o.ids.join(', ')) + ')' : '') + (o.t ? ': ' + esc(o.t) : '') + '.';
+    };
+    let warnH = null;
+    const warnUI = () => {
+      const l = NOHRS.has(id) ? adWarn(id) : [], raw = rawT([...new Set(l.flatMap(o => o.ids))]), h = l.map(o => '<p>' + warnT(id, o) + '</p>').join('') + raw;
+      if (h === warnH) return; warnH = h; const e = $b('nw'); e.hidden = !l.length; e.style.setProperty('--c', 'var(--' + (l.some(o => o.c === 'red') ? 'red' : 'amb') + ')'); e.innerHTML = h;
     };
     const htmlOf = new Map();
     const details = i => { for (const e of root.querySelectorAll('.dt.open .di')) { const x = e.dataset.x, h = detail(x, i), k = e; if (htmlOf.get(k) !== h) { const was = e.querySelector('details[open]'); htmlOf.set(k, h); e.innerHTML = h; if (was && e.querySelector('details')) e.querySelector('details').open = true; } } };
@@ -3971,7 +4001,7 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       const two = (f, g, F, K) => runs(0, V - 1, i => { const x = wx(i); return x.no ? [noM, 'nd', 1] : [F(x[f]), K(x[f]), x.m]; }).map(r => seg(r, r.v[0], r.v[1], r.v[2] ? 'mod' : 't')).join('') + runs(0, V - 1, i => { const x = wx(i); return x.m || x[g] >= x[f] ? null : K(x[g]); }).map(r => (r.v ? bar(r, r.v) : '')).join('');
       h += row('cig', 'cig', 'Ceiling', 'Ceiling', two('c', 'ct', cF, cC), n++) + row('vis', 'vis', 'Visibility', 'Vis', two('v', 'vt', vF, vC), n++);
       h += row('wx', 'wx', 'Weather', 'Wx', runs(0, V - 1, i => { const x = wx(i); return [x.x ? [...new Set([...x.x, ...x.xt])].join(' ') || 'Dry' : tafText(), x.m, /CB|TS|FZ/.test(x.xt.concat(x.x || []).join())]; }).map(r => seg(r, esc(r.v[0]), r.v[2] ? 'amb' : '', r.v[1] ? 'mod' : '')).join(''), n++);
-      h += `<div class="row hrs" style="--i:${n++}"><button class="lab" data-x="${id}" aria-expanded="${det.has(id)}" aria-label="Aerodrome and fuel hours at ${id}, show details">${ic('clk')}<span>Hours<small class="long">${id}</small></span>${TG}</button><div class="trk">${hrsTrk()}</div><div class="rd" id="r-hrs"></div></div>${panel(id)}`;
+      if (!NOHRS.has(id)) h += `<div class="row hrs" style="--i:${n++}"><button class="lab" data-x="${id}" aria-expanded="${det.has(id)}" aria-label="Aerodrome and fuel hours at ${id}, show details">${ic('clk')}<span>Hours<small class="long">${id}</small></span>${TG}</button><div class="trk">${hrsTrk()}</div><div class="rd" id="r-hrs"></div></div>${panel(id)}`;
       const wk = i => { const w = wind(Math.min(i, N)); return w && w.k; };
       h += row('sfc', 'wind', 'Surface wind', 'Surface', area(wk, 50, 'blue', i => { const w = wind(i); return w ? w.g : 0; }, 1) + holes(wk, noM) + arrows(i => { const w = wind(i); return w && w.d; }, i => wC(wind(i).k)), n++);
       h += row('w2', 'wind', "Winds @2000'", "@2000'", area(i => { const m = MD(i); return m && m.w[1]; }, 50, 'blue', null, 1) + holes(MD, noM) + arrows(i => { const m = MD(i); return m && m.w[0]; }, i => wC(MD(i).w[1])), n++);
@@ -3985,7 +4015,7 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
         h += `<div class="row ice hti${hbig ? ' big' : ''}" style="--i:${n++}"><button class="lab" id="hx" aria-expanded="${hbig}" aria-label="Helicopter-triggered lightning to ${HD[id]}, show along the route">${ic('hti')}<span>HTI<small class="long">${HD[id]}</small></span>${TG}</button><div class="trk" id="ht">${htiTrk()}</div><div class="rd" id="r-hti"></div></div>`;
       }
       const ae = root.activeElement, act = ae && ae.id, ax = ae && ae.dataset && ae.classList.contains('lab') && ae.dataset.x; htmlOf.clear();
-      $b('lanes').innerHTML = h; rot = {};
+      $b('lanes').innerHTML = h; rot = {}; warnUI();
       if ($b('hx')) $b('hx').onclick = () => { hbig = !hbig; $b('hx').setAttribute('aria-expanded', hbig); $b('hx').parentNode.classList.toggle('big', hbig); $b('ht').innerHTML = htiTrk(); fit(); };
       $b('ix').onclick = () => { big = !big; $b('ix').setAttribute('aria-expanded', big); $b('ix').parentNode.classList.toggle('big', big); $b('ir').textContent = (big ? '0–10k' : '0–5k') + ' ft'; $b('it').innerHTML = iceTrk(); fit(); move(); };
       if ($b('ex')) $b('ex').onclick = () => { exp = !exp; $b('ex').setAttribute('aria-expanded', exp); $b('subs').classList.toggle('open', exp); $b('subs').inert = !exp; };
@@ -4030,7 +4060,7 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       for (let j = lim(eta - 12); j <= lim(eta + 12); j++) { const q = wx(j); if (q.x) { has = 1; q.x.forEach(t => wp.add(t)); } q.xt.forEach(t => wt.add(t)); }
       const wo = [...wt].filter(t => !wp.has(t)).join(' ');
       read('wx', has ? esc([...wp].join(' ')) || 'Dry' : tafText(), wo ? 'tempo ' + tc(esc(wo), /CB|TS|FZ/.test(wo) ? 'amb' : '') : '');
-      { const A = svc(id, 'ad', i), F = svc(id, 'fuel', i), c = v => (v.s === 'open' && !v.nn ? 'grn' : v.s === 'open' || v.s === 'req' || (v.d && v.d.verify) ? 'amb' : ''), sh = v => word(v).replace('on request', 'O/R').replace('verify manually', 'verify');
+      if (NOHRS.has(id)) details(i); else { const A = svc(id, 'ad', i), F = svc(id, 'fuel', i), c = v => (v.s === 'open' && !v.nn ? 'grn' : v.s === 'open' || v.s === 'req' || (v.d && v.d.verify) ? 'amb' : ''), sh = v => word(v).replace('on request', 'O/R').replace('verify manually', 'verify');
         if (A.no) read('hrs', missing('hours'), ''); else read('hrs', svcN(A.d, 'ad').replace('Aerodrome', 'AD') + ' ' + sh(A), 'Fuel ' + tc(sh(F), c(F)) + (A.nn ? '<br>' + tc('check NOTAM', 'amb') : ''), null, c(A)); details(i); }
       if (w) read('sfc', d3(w.d) + ' ' + w.k + '<u> kt</u>', w.g ? 'gust ' + tc(w.g, wC(w.g)) : w.m ? 'model' : '', w.d, wC(w.k)); else read('sfc', mt, '');
       if (m) { read('w2', d3(m.w[0]) + ' ' + m.w[1] + '<u> kt</u>', '', m.w[0], wC(m.w[1])); read('fz', fzT(m.n), nearS(), null, fC(m.n)); const I = iceR(i, 10000), L = big ? I : iceR(i, 5000); read('ice', SN[L.s], (L.h || (I.s ? SN[I.s].toLowerCase() + ' above' : big ? '0–10,000 ft' : '0–5000 ft')) + '<br>' + nearS(), null, L.s ? SC[L.s] : ''); }
@@ -4069,11 +4099,13 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       }
       const dz = [S, ...AL].flatMap(s => s.g.filter(g => g.off).map(g => `${s.id} ${g.k} ${clk(g.a)}–${clk(g.b)} ${esc(g.x)}`));
       if (dz.length) R.push(['Disregarded', dz.join('; ') + ". Commander's choice."]);
+      const nw = NOHRS.has(id) ? adWarn(id).filter(o => o.w.some(v => v[1] > T0 + a * MIN5 && v[0] < T0 + b * MIN5)) : [];
+      if (nw.length) R.push(['NOTAM', nw.map(o => warnT(id, o)).join('<br>')]);
       R.push(['Ceiling', Cap(ch('c', cFc)) + tmp('c', 'ct', cFc) + '.'], ['Visibility', Cap(ch('v', vFc)) + tmp('v', 'vt', vFc) + '.']);
       const q = runs(a, b, j => wx(j).x || ['?']).map((r, k) => (r.v[0] === '?' ? 'no TAF' : words(r.v) || 'no significant weather') + (k ? ' from ' + clk(r.a) : '')).join(', then '), u = runs(a, b, j => wx(j).xt).filter(r => r.v.length).map(r => `${words(r.v)}${r.a > a ? ' from ' + clk(r.a) : ''}${r.b <= b ? ' until ' + clk(r.b) : ''}`).join(', ');
       R.push(['Weather', Cap(q) + (u ? '. Temporarily ' + u : '') + '.']);
       R.push([0, 'At ETA ' + clk(eta)]);
-      for (const k of ['ad', 'fuel']) {
+      for (const k of NOHRS.has(id) ? [] : ['ad', 'fuel']) {
         const v = svc(id, k, i), d = v.d; if (v.no) { if (k === 'ad') R.push(['Hours', missing('hours').replace('…', '') + '.']); continue; }
         const L = d ? (d.limits || []).filter(l => !l.info).map(l => (l.closed ? 'Closed: ' : 'Restriction: ') + esc(l.t) + ' (NOTAM ' + esc(l.id) + ').') : [];
         R.push([d && k === 'ad' && d.svc !== 'AD' ? esc(d.svc) + ' hours' : svcN(d, k), Cap(stateT(id, k, i).replace(/^(open|on request|verify manually)/, w => tc(w, w === 'open' && !v.nn ? 'grn' : 'amb'))) + (d && srcT(d) ? ' (' + esc(srcT(d)) + ')' : '') + '.' + (d && d.verify ? ' ' + esc(d.verify.join('; ')) + '.' : '') + (d && d.holiday ? ' ' + esc(d.holiday) + ': hours may not apply.' : '') + (L.length ? ' ' + L.join(' ') : '') + (d && d.notes ? ' ' + d.notes.map(q => esc(q.t)).join('. ') + '.' : '') + (v.nn ? ' NOTAM coverage unavailable.' : '')]);
