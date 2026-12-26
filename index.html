@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="page-version" content="1.34">
+<meta name="page-version" content="1.35">
 <meta name="loome-version" content="1.9">
 <title>WeatherDashboard</title>
 <meta name="description" content="TAF timeline and LOOME Night Ops side by side.">
@@ -975,7 +975,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
 </head>
 <body>
 <div class="wd" id="wd" data-tab="taf">
-<header class="wd-top"><span class="wd-name" title="WeatherDashboard 1.34 (frosted glass) with TAF Timeline v1.36, LOOME Night Ops v1.9 and Vessels v1.19">Weather<b>Dashboard</b><span class="wd-v">v1.34</span></span><span class="wd-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><button class="wd-sw" id="wdTheme" role="switch" aria-checked="true" aria-label="Dark theme" title="Light or dark theme"><span></span></button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></header>
+<header class="wd-top"><span class="wd-name" title="WeatherDashboard 1.35 (frosted glass) with TAF Timeline v1.37, LOOME Night Ops v1.9 and Vessels v1.19">Weather<b>Dashboard</b><span class="wd-v">v1.35</span></span><span class="wd-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><button class="wd-sw" id="wdTheme" role="switch" aria-checked="true" aria-label="Dark theme" title="Light or dark theme"><span></span></button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></header>
 <div class="wd-tabs" role="tablist" aria-label="Apps"><button role="tab" data-tab="taf" aria-controls="pane-taf" aria-selected="true">TAF Timeline</button><button role="tab" data-tab="loome" aria-controls="pane-loome" aria-selected="false" tabindex="-1">LOOME Night Ops</button><button role="tab" data-tab="ves" aria-controls="pane-ves" aria-selected="false" tabindex="-1">Vessels</button></div>
 <section class="wd-pane" id="pane-taf" role="tabpanel" aria-label="TAF Timeline"><div class="wd-scroll" id="scroll-taf"><div id="taf-root">
 
@@ -1019,7 +1019,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
     </div>
   </div>
 
-  <div class="version">TAF Timeline v1.36</div>
+  <div class="version">TAF Timeline v1.37</div>
 </div>
 
 <div class="wrap" id="editView" hidden>
@@ -3648,22 +3648,29 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
 :host([nar]) .lg{grid-template-columns:minmax(0,1fr)}:host([nar]) .di{padding:10px 12px}:host([nar]) .sub .lab{gap:0}:host([nar]) .hrs .lab small{display:none}
 #dl dd span{font-weight:600}
 .nw{margin:10px 0 14px;border-left:4px solid var(--c)}.nw[hidden]{display:none}.nw p{margin:0 0 4px;overflow-wrap:anywhere}
+.tabs,.vsw{display:flex;gap:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;width:min(100%,520px)}
+.tabs button,.vsw button{flex:1;height:auto;min-height:44px;padding:8px 2px;border-radius:0;border-right:1px solid var(--line);font:600 12px/1.2 var(--mono);letter-spacing:.3px;text-transform:uppercase;color:var(--dim);transition:background .25s,color .2s}
+.tabs button:first-child,.vsw button:first-child,.vsw button[hidden]+button{border-radius:9px 0 0 9px}.tabs button:last-child,.vsw button:last-child{border-right:0;border-radius:0 9px 9px 0}
+.tabs button[aria-selected=true],.vsw button[aria-checked=true]{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.tabs button:focus-visible,.vsw button:focus-visible{outline-offset:-4px}
+.vsw button[data-v=ifr]{flex:.62}.vsw button[data-v=police],.vsw button[data-v=mpt]{flex:1.12}
+.lw{grid-column:1/-1}.wt{flex:none;vertical-align:-3px;margin-right:7px}.hr .wt{margin-right:5px}.hp1{white-space:nowrap;color:var(--tred);font-weight:600}.hp1 .wt{margin-right:4px}
 
 @media print{:host{break-inside:avoid}}</style><section class="card" aria-label="Base brief">
 <button class="head" id="fold" aria-expanded="true" aria-controls="body"><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Base brief</h2><span class="sum" id="sum"></span></button>
 <div class="fold" id="body"><div><div class="in">
-<div class="top"><div class="tabs" role="tablist" aria-label="Base"><i></i><button role="tab" id="t0">Bergen</button><button role="tab" id="t1">Tromsø</button><button role="tab" id="t2">Hammerfest</button></div>
+<div class="top"><div class="tabs" role="tablist" aria-label="Base"><button role="tab" id="t0">Bergen</button><button role="tab" id="t1">Tromsø</button><button role="tab" id="t2">Hammerfest</button></div>
 <div class="win"><span><i class="k1"></i><span id="w1"></span></span><span><i class="k2"></i><span id="w2"></span></span></div></div>
-<div class="vsw" id="vsw" role="radiogroup" aria-label="Flight rules"><button role="radio" data-v="ifr">IFR</button><button role="radio" data-v="day">VFR Day</button><button role="radio" data-v="mpt">VFR Night<br>MPT</button><button role="radio" data-v="police">VFR Night<br>Police</button></div>
+<div class="vsw" id="vsw" role="radiogroup" aria-label="Flight rules"><button role="radio" data-v="ifr">IFR</button><button role="radio" data-v="day">VFR Day</button><button role="radio" data-v="police">VFR Night<br>Police</button><button role="radio" data-v="mpt">VFR Night<br>MPT</button></div>
 <div class="di nw" id="nw" role="status" hidden></div>
 <div class="chart" id="chart"><div class="lanes" id="lanes"></div>
 <div class="ov" id="ov"><div class="clip"><div class="b b2"><span>−2h</span><span>+2h</span></div><div class="b b1"><span>−1h</span><span>+1h</span></div></div><div class="ln"></div>
 <div class="eta" id="eta" role="slider" tabindex="0" aria-label="ETA" aria-valuemin="0" aria-valuemax="1080"><span><small>ETA</small><b id="et" style="font-weight:400"></b></span></div>
 <button class="go" id="go" aria-expanded="false" aria-controls="bf"><span>Brief<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button></div></div>
-<div class="gp hs" id="sb"><button class="gh" id="sh" aria-expanded="false" aria-controls="sf"><span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="fold shut" id="sf" inert><div><div class="gl" id="sl"></div></div></div></div>
 <div class="gp"><button class="gh" id="gh" aria-expanded="false" aria-controls="gb"><span id="gt"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="fold shut" id="gb" inert><div><div class="gl" id="gl"></div></div></div></div>
 <div class="fold shut" id="bf" inert><div><div class="brief"><div class="bh"><h3 id="bt"></h3><div class="seg" role="group" aria-label="Brief window"><button id="s1" aria-pressed="true">±1 h</button><button id="s2" aria-pressed="false">±2 h</button></div></div><dl id="dl"></dl><p class="src" id="src"></p></div></div></div>
-<div class="gp"><button class="gh" id="lh" aria-expanded="false" aria-controls="lf"><span>Explanation and colours</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="fold shut" id="lf" inert><div><div class="lg">
+<div class="gp hs" id="sb"><button class="gh" id="lh" aria-expanded="false" aria-controls="lf"><span>Explanation and colours</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="fold shut" id="lf" inert><div><div class="lg">
+<div class="lw"><h4>Opening hours sources</h4><div id="sl"></div></div>
 <div><h4>Time windows</h4><ul><li><i class="k1"></i>ETA ±1 h</li><li><i class="k2"></i>ETA ±2 h</li></ul><p>For alternate or VFR minima, ceiling, visibility and weather.</p><p>All other values are at the ETA.</p></div>
 <div><h4>Timeline</h4><ul><li><i class="hx"></i>Model data, no TAF</li><li><i class="th" style="--c:var(--amb)"></i>Thin bar: temporary weather</li></ul><p>Arrows point the way the wind and waves move.</p></div>
 <div><h4>Opening hours</h4><ul><li><i style="--c:var(--grn)"></i>Open</li><li><i style="--c:var(--nd)"></i>Closed</li><li><i style="--c:var(--amb)"></i>On request, verify or check NOTAM</li></ul><p>Top half: aerodrome or ATS. Bottom half: Jet A-1.</p><p>NOTAM hours override AIP hours.</p><p>Bergen is open H24 with own fuel: only NOTAM that close (red) or restrict it (amber) are shown, above the timeline.</p></div>
@@ -3977,12 +3984,14 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       return R;
     }
     const zd = t => { const d = lt(t); return pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth() + 1); };
+    const WT = '<svg class="wt" width="17" height="17" viewBox="0 0 24 24" role="img" aria-label="Warning"><path d="M12 3 22.5 21h-21z" fill="var(--red)" stroke="var(--red)" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5M12 17.6v.4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    const mark = c => (c === 'bad' ? WT : '<i class="dot ' + c + '"></i>');
     const hBad = () => health().some(x => x[1] === 'bad');
     function healthUI() {
       const R = health(), bad = R.filter(x => x[1] === 'bad'), c = bad.length ? 'bad' : R.some(x => x[1] === 'wait') ? 'wait' : R.some(x => x[1] === 'warn') ? 'warn' : 'ok', h = HRS();
       $b('sb').className = 'gp hs ' + c;
-      $b('sh').firstElementChild.innerHTML = '<i class="dot ' + c + '"></i>Opening hours sources<small>' + (c === 'bad' ? bad.map(x => esc(x[0].split(',')[0]) + ': ' + x[2].toLowerCase()).filter((x, k, l) => l.indexOf(x) === k).join(', ') : c === 'ok' ? 'all OK, NOTAM updated ' + hhmm(h.got) : c === 'wait' ? 'checking' : 'status unknown') + '</small>';
-      $b('sl').innerHTML = R.map(x => '<div class="hr"><i class="dot ' + x[1] + '"></i><div>' + esc(x[0]) + '<small>' + esc(x[3]) + '</small></div><b>' + x[2] + '</b></div>').join('');
+      $b('lh').firstElementChild.innerHTML = mark(c) + 'Explanation and colours <small>Hours sources: ' + (c === 'bad' ? bad.map(x => esc(x[0].split(',')[0]) + ': ' + x[2].toLowerCase()).filter((x, k, l) => l.indexOf(x) === k).join(', ') : c === 'ok' ? 'all OK, NOTAM updated ' + hhmm(h.got) : c === 'wait' ? 'checking' : 'status unknown') + '</small>';
+      $b('sl').innerHTML = R.map(x => '<div class="hr">' + mark(x[1]) + '<div>' + esc(x[0]) + '<small>' + esc(x[3]) + '</small></div><b>' + x[2] + '</b></div>').join('');
     }
 
     /* drawing */
@@ -4072,7 +4081,8 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
         else read('hti', t.s ? chip(HN[t.s], HC[t.s]) : t.t ? chip(t.t === 2 ? 'High thunder' : 'Thunder', TCOL[t.t]) : 'None', t.d ? t.d + '<u> from ' + id + '</u>' + (t.up ? '<br><span class="mo">' + MOON + '</span>chart: ' + t.raw : '') + (t.s && t.t ? '<br>' + chip(t.t === 2 ? 'high thunder' : 'thunder risk', TCOL[t.t]) : '') : '');
       }
       const nd = [S, ...AL].reduce((a, s) => a + s.g.filter(g => g.off).length, 0), vo = vfr() ? vw(i).b : 0;
-      $b('sum').textContent = NAME[id] + (etaSet ? ', ETA ' + clk(eta) : ', ETA not set, at ' + clk(eta)) + ': ' + (vfr() ? VN[RU[id]] + ' ' + (vo < 0 ? mt.toLowerCase() : VB[vo].toUpperCase()) : catT(i)) + (nd ? ', ' + nd + ' disregarded' : '') + (part('hours').t || part('hours').err ? (hBad() ? ', hours source problem' : '') : '');
+      $b('sum').textContent = NAME[id] + (etaSet ? ', ETA ' + clk(eta) : ', ETA not set, at ' + clk(eta)) + ': ' + (vfr() ? VN[RU[id]] + ' ' + (vo < 0 ? mt.toLowerCase() : VB[vo].toUpperCase()) : catT(i)) + (nd ? ', ' + nd + ' disregarded' : '');
+      if ((part('hours').t || part('hours').err) && hBad()) $b('sum').insertAdjacentHTML('beforeend', ', <span class="hp1">' + WT + 'hours source problem</span>');
       if (open) brief();
     }
 
@@ -4143,7 +4153,7 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       skipGroups = true; render(); skipGroups = false;
       const c = root.querySelectorAll('.sw2[aria-checked=true]').length; $b('gt').innerHTML = $b('gt').innerHTML.replace(/\d+(?= of)/, c);
     };
-    for (const [b, f] of [['sh', 'sf'], ['lh', 'lf']]) $b(b).onclick = () => { const on = $b(b).getAttribute('aria-expanded') !== 'true'; $b(b).setAttribute('aria-expanded', on); $b(f).classList.toggle('shut', !on); $b(f).inert = !on; };
+    for (const [b, f] of [['lh', 'lf']]) $b(b).onclick = () => { const on = $b(b).getAttribute('aria-expanded') !== 'true'; $b(b).setAttribute('aria-expanded', on); $b(f).classList.toggle('shut', !on); $b(f).inert = !on; };
     $b('gh').onclick = () => { gOpen = !gOpen; $b('gh').setAttribute('aria-expanded', gOpen); $b('gb').classList.toggle('shut', !gOpen); $b('gb').inert = !gOpen; };
 
     /* the ETA line and the ETA slider are the same value */
@@ -4175,7 +4185,7 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
     $b('fold').onclick = () => { shown = !shown; save('brief.open', shown); foldUI(); ensure(); };
     const vsw = () => { for (const b of $b('vsw').children) { b.setAttribute('aria-checked', b.dataset.v === RU[id]); if (b.dataset.v === 'ifr') b.hidden = id !== 'ENBR'; } };
     $b('vsw').onclick = e => { const b = e.target.closest('button'); if (b) { RU[id] = b.dataset.v; save('brief.rule.' + id, RU[id]); vsw(); paint(); ensure(); } };
-    const tab = (n, a) => { id = IDS[n]; if (a) save('brief.base', id); vsw(); root.querySelector('.tabs i').style.transform = `translateX(${n * 100}%)`; IDS.forEach((_, k) => { $b('t' + k).setAttribute('aria-selected', k === n); $b('t' + k).tabIndex = k === n ? 0 : -1; }); paint(); ensure(); if (a) { const l = $b('lanes'); l.classList.remove('sw'); void l.offsetWidth; l.classList.add('sw'); } };
+    const tab = (n, a) => { id = IDS[n]; if (a) save('brief.base', id); vsw(); IDS.forEach((_, k) => { $b('t' + k).setAttribute('aria-selected', k === n); $b('t' + k).tabIndex = k === n ? 0 : -1; }); paint(); ensure(); if (a) { const l = $b('lanes'); l.classList.remove('sw'); void l.offsetWidth; l.classList.add('sw'); } };
     IDS.forEach((_, k) => { $b('t' + k).onclick = () => tab(k, 1); $b('t' + k).onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: 2 }[e.key]; if (d) { tab((k + d) % 3, 1); $b('t' + (k + d) % 3).focus(); } }; });
     const theme = () => host.toggleAttribute('light', document.documentElement.getAttribute('data-wd-theme') === 'light');
     new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-wd-theme'] }); theme();
