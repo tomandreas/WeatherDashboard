@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="page-version" content="1.35">
+<meta name="page-version" content="1.36">
 <meta name="loome-version" content="1.9">
 <title>WeatherDashboard</title>
 <meta name="description" content="TAF timeline and LOOME Night Ops side by side.">
@@ -975,7 +975,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
 </head>
 <body>
 <div class="wd" id="wd" data-tab="taf">
-<header class="wd-top"><span class="wd-name" title="WeatherDashboard 1.35 (frosted glass) with TAF Timeline v1.37, LOOME Night Ops v1.9 and Vessels v1.19">Weather<b>Dashboard</b><span class="wd-v">v1.35</span></span><span class="wd-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><button class="wd-sw" id="wdTheme" role="switch" aria-checked="true" aria-label="Dark theme" title="Light or dark theme"><span></span></button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></header>
+<header class="wd-top"><span class="wd-name" title="WeatherDashboard 1.36 (frosted glass) with TAF Timeline v1.38, LOOME Night Ops v1.9 and Vessels v1.19">Weather<b>Dashboard</b><span class="wd-v">v1.36</span></span><span class="wd-theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><button class="wd-sw" id="wdTheme" role="switch" aria-checked="true" aria-label="Dark theme" title="Light or dark theme"><span></span></button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></header>
 <div class="wd-tabs" role="tablist" aria-label="Apps"><button role="tab" data-tab="taf" aria-controls="pane-taf" aria-selected="true">TAF Timeline</button><button role="tab" data-tab="loome" aria-controls="pane-loome" aria-selected="false" tabindex="-1">LOOME Night Ops</button><button role="tab" data-tab="ves" aria-controls="pane-ves" aria-selected="false" tabindex="-1">Vessels</button></div>
 <section class="wd-pane" id="pane-taf" role="tabpanel" aria-label="TAF Timeline"><div class="wd-scroll" id="scroll-taf"><div id="taf-root">
 
@@ -1019,7 +1019,7 @@ html[data-wd-style=glass] #ves-root .leaflet-popup-content-wrapper{border-radius
     </div>
   </div>
 
-  <div class="version">TAF Timeline v1.37</div>
+  <div class="version">TAF Timeline v1.38</div>
 </div>
 
 <div class="wrap" id="editView" hidden>
@@ -3564,7 +3564,7 @@ function __wdC(c) { return (document.documentElement.getAttribute('data-wd-theme
      TAFs: the same TAF as the card when the aerodrome is on the list, otherwise its own fetch. Disregard is the same stored choice
      as on the cards (disc). Model, waves, HTI and opening hours come from api/brief, each on its own, so one that is down only
      blanks its own lanes. The ETA line is the ETA slider (flight.eta). Windows of ±1 h / ±2 h apply only to alternate or VFR minima,
-     ceiling, visibility and weather; everything else is at the ETA. */
+     ceiling, visibility, weather and (since v1.38) HTI; everything else is at the ETA. */
   const baseBrief = (() => {
     const host = $('baseBrief'), TC = C, HOUR = H, MIN5 = 5 * M;
     const root = host.attachShadow({ mode: 'open' });
@@ -3656,6 +3656,8 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
 .vsw button[data-v=ifr]{flex:.62}.vsw button[data-v=police],.vsw button[data-v=mpt]{flex:1.12}
 .lw{grid-column:1/-1}.wt{flex:none;vertical-align:-3px;margin-right:7px}.hr .wt{margin-right:5px}.hp1{white-space:nowrap;color:var(--tred);font-weight:600}.hp1 .wt{margin-right:4px}
 
+.hm{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;position:relative;z-index:1;margin:0 0 8px;padding:0 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;font:400 12px/1.4 var(--mono);color:var(--dim)}.hm:empty{display:none}.hm>*{white-space:nowrap}.hm .hw{flex-basis:100%;white-space:normal}.hm .hw{padding-bottom:8px}
+.hm .hc{display:flex;align-items:center}.hm a{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:44px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}.hm a.hot{font-weight:700}:host([nar]) .hm{padding:0 10px 8px;gap:0 14px}
 @media print{:host{break-inside:avoid}}</style><section class="card" aria-label="Base brief">
 <button class="head" id="fold" aria-expanded="true" aria-controls="body"><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Base brief</h2><span class="sum" id="sum"></span></button>
 <div class="fold" id="body"><div><div class="in">
@@ -3671,7 +3673,7 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
 <div class="fold shut" id="bf" inert><div><div class="brief"><div class="bh"><h3 id="bt"></h3><div class="seg" role="group" aria-label="Brief window"><button id="s1" aria-pressed="true">±1 h</button><button id="s2" aria-pressed="false">±2 h</button></div></div><dl id="dl"></dl><p class="src" id="src"></p></div></div></div>
 <div class="gp hs" id="sb"><button class="gh" id="lh" aria-expanded="false" aria-controls="lf"><span>Explanation and colours</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="fold shut" id="lf" inert><div><div class="lg">
 <div class="lw"><h4>Opening hours sources</h4><div id="sl"></div></div>
-<div><h4>Time windows</h4><ul><li><i class="k1"></i>ETA ±1 h</li><li><i class="k2"></i>ETA ±2 h</li></ul><p>For alternate or VFR minima, ceiling, visibility and weather.</p><p>All other values are at the ETA.</p></div>
+<div><h4>Time windows</h4><ul><li><i class="k1"></i>ETA ±1 h</li><li><i class="k2"></i>ETA ±2 h</li></ul><p>For alternate or VFR minima, ceiling, visibility, weather and HTI.</p><p>All other values are at the ETA.</p></div>
 <div><h4>Timeline</h4><ul><li><i class="hx"></i>Model data, no TAF</li><li><i class="th" style="--c:var(--amb)"></i>Thin bar: temporary weather</li></ul><p>Arrows point the way the wind and waves move.</p></div>
 <div><h4>Opening hours</h4><ul><li><i style="--c:var(--grn)"></i>Open</li><li><i style="--c:var(--nd)"></i>Closed</li><li><i style="--c:var(--amb)"></i>On request, verify or check NOTAM</li></ul><p>Top half: aerodrome or ATS. Bottom half: Jet A-1.</p><p>NOTAM hours override AIP hours.</p><p>Bergen is open H24 with own fuel: only NOTAM that close (red) or restrict it (amber) are shown, above the timeline.</p></div>
 <div><h4>Wind arrows</h4><ul><li><i style="--c:var(--grn)"></i>Below 10 kt</li><li><i style="--c:var(--lime)"></i>10–20 kt</li><li><i style="--c:var(--amb)"></i>20–45 kt</li><li><i style="--c:var(--red)"></i>45 kt or more</li></ul></div>
@@ -3679,7 +3681,7 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
 <div><h4>Freezing level</h4><ul><li><i style="--c:color-mix(in srgb,var(--dim) 28%,transparent)"></i>Above 2000 ft</li><li><i style="--c:var(--amb)"></i>2000–1000 ft</li><li><i style="--c:var(--red)"></i>1000 ft to surface</li></ul><p>Lowest within 5 NM of the LOS route.</p><p>Tromsø: of the airport.</p></div>
 <div><h4>Icing</h4><ul><li><i></i>None</li><li><i style="--c:var(--lime)"></i>Light</li><li><i style="--c:var(--amb)"></i>Moderate</li><li><i style="--c:var(--red)"></i>Severe</li></ul><p>Worst at each height within 5 NM of the LOS route.</p><p>Tromsø: of the airport.</p></div>
 <div><h4>HTI</h4><ul><li><i style="--c:#ffff00"></i>Low</li><li><i style="--c:#ffa54f"></i>Moderate</li><li><i style="--c:#ff0000"></i>High</li><li><i style="--c:#00ffff"></i>Thunder risk</li><li><i style="--c:#0000ff"></i>High thunder risk</li></ul></div>
-<div><h4>Reading HTI</h4><p>MET Norway's chart colours, within 5 NM of the LOS route.</p><p>Distances are from the base along the route.</p><p>At night (outside civil twilight) HTI is raised one level. Thunder risk is not.</p><p>No HTI colour does not rule out lightning.</p></div>
+<div><h4>Reading HTI</h4><p>MET Norway's chart colours, within 5 NM of the LOS route.</p><p>The value is the worst at ETA ±1 h. Each chart covers half an hour before and after its time.</p><p>Tap a chart time (UTC) to see MET Norway's picture. Bold: the charts with the worst value.</p><p>New charts come about every 3 h. The app checks every 5 min while it is open.</p><p>Distances are from the base along the route.</p><p>At night (outside civil twilight) HTI is raised one level. Thunder risk is not.</p><p>No HTI colour does not rule out lightning.</p></div>
 </div></div></div></div>
 <p class="note">Supplementary planning information. An official briefing is still required.</p>
 </div></div></div></section>`;
@@ -3712,6 +3714,21 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       } catch (e) { p.err = String(e.message || e); p.tryAt = Date.now() + RETRY; if (Date.now() - p.t > 3 * HOUR) p.d = null; }
       finally { p.busy = false; if (ready) { paint(); ensure(); } }
     }
+    /* HTI: ask every 5 min which chart set MET Norway has, and read the charts only when that set is new (and once more when it is 30 min old,
+       in case the pictures came later than the list). p.t = last check that worked (also the age of what is shown), p.bad = last check that failed. */
+    const HAGE = 5 * M, HOLD = 210 * M;                                       // a new set comes about every 3 h; overdue after 3 h 30 min
+    async function needHti(b) {
+      const p = part('hti:' + b), now = Date.now(), get = async q => { const r = await fetch('api/brief?' + q + '&base=' + b, { cache: 'no-store' }), j = await r.json().catch(() => null); if (!r.ok || !j || j.error) throw new Error((j && j.error) || 'HTTP ' + r.status); return j; };
+      if (p.busy || now < p.tryAt || (p.d && now - p.t < HAGE && p.due !== p.t)) return;
+      p.busy = true;
+      try {
+        const c = await get('part=htiset'), d = p.d;
+        if (!d || d.sig !== c.sig || d.h.some(x => !x[1]) || (!d.final && Date.now() > d.upd + 30 * M)) { const j = await get('part=hti&v=' + encodeURIComponent(c.sig)); j.m = new Map(j.h.map(x => [x[0], x[1]])); p.d = j; }
+        p.t = Date.now(); p.err = null; p.bad = 0; p.tryAt = 0;
+      } catch (e) { p.err = String(e.message || e); p.bad = Date.now(); p.tryAt = p.bad + RETRY; if (p.bad - p.t > 3 * HOUR) p.d = null; }
+      finally { p.busy = false; if (ready) { paint(); ensure(); } }
+    }
+    const wake = () => { for (const b in HD) { const p = part('hti:' + b); if (Date.now() - p.t > M) { p.tryAt = 0; p.due = p.t; } } if (ready) ensure(); };       // opened again or back online: check at once
     const listed = x => !data.demo && list.includes(x) && data.stations[x] && data.stations[x].taf;
     function ensure() {
       if (document.hidden) return;
@@ -3724,7 +3741,7 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       if (!shown) return;
       if (HD[id]) {
         need('waves:' + id, 'api/brief?part=waves&base=' + id, j => { j.m = new Map(j.h.map(x => [x[0], x])); return j; });
-        need('hti:' + id, 'api/brief?part=hti&base=' + id, j => { j.m = new Map(j.h.map(x => [x[0], x[1]])); return j; });
+        needHti(id);
       }
     }
     const missing = k => (part(k).err ? 'Unavailable' : 'Loading…');
@@ -3891,13 +3908,29 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       return strip + `<div class="hp"><svg class="a" viewBox="0 0 ${V} 44" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">${c}</svg>` + (any || hbig || all ? '' : no.filter(r => !r.v).slice(0, 1).map(r => seg(r, 'None', '')).join('')) + no.filter(r => r.v).map(r => gap('no chart', r.a, r.b)).join('')
         + (hbig ? d.wp.filter((w, j) => j === 0 || j === d.wp.length - 1 || w[1] - d.wp[j - 1][1] > 4).map(w => `<span class="tk" style="${w[1] === 0 ? 'bottom:0;border:0' : 'top:' + (100 - w[1] / d.nm * 100) + '%'}"><i>${esc(w[0])} ${Math.round(w[1])}<u> NM</u></i></span>`).join('') : '') + '</div>';
     };
-    const htiAt = i => {                                                      // the highest level on the route at step i, night included, with the distance from the base where it applies
-      const d = part('hti:' + id).d, q = chart(Math.round(i / 12)); if (!d || !q) return null;
-      const s = Math.max(...q.map(v => lvl(v[0], i))), t = Math.max(...q.map(v => v[1])), raw = Math.max(...q.map(v => v[0]));
-      const ds = q.map((v, j) => ((s ? lvl(v[0], i) === s : t && v[1] === t) ? j : -1)).filter(j => j >= 0);
+    const htiAt = (i, w = 0) => {                                             // the highest level on the route within ±w steps of step i, night included, with the distance from the base where it applies
+      const d = part('hti:' + id).d; if (!d) return null;
+      const L = [], ks = new Set(), A = lim(i - w), B = lim(i + w); let gone = i + w > N;
+      for (let j = A; j <= B; j++) { const k = Math.round(j / 12), q = chart(k); if (q) { L.push([j, k, q]); ks.add(k); } else gone = true; }
+      if (!L.length) return null;
+      const mx = f => Math.max(...L.map(([j, , q]) => Math.max(...q.map(v => f(v, j))))), s = mx((v, j) => lvl(v[0], j)), t = mx(v => v[1]);
+      const hit = (v, j) => (s ? lvl(v[0], j) === s : t > 0 && v[1] === t), H = L.filter(([j, , q]) => q.some(v => hit(v, j))), n = d.wp && L[0][2].length;
+      const ds = [...new Set(H.flatMap(([j, , q]) => q.map((v, c) => (hit(v, j) ? c : -1))))].filter(c => c >= 0).sort((x, y) => x - y);
       // moderate and high both show as high at night: name the chart levels that are behind it
-      const from = [...new Set(q.filter(v => v[0] && lvl(v[0], i) === s).map(v => v[0]))].sort().map(v => HN[v]).join(' and ');
-      return { s, t, raw: from, up: s > 0 && NG[lim(i)] === 1 && from !== HN[s], d: ds.length ? Math.round(ds[0] / q.length * d.nm) + '–' + Math.round((ds[ds.length - 1] + 1) / q.length * d.nm) + ' NM' : '' };
+      const from = s ? [...new Set(H.flatMap(([j, , q]) => q.filter(v => hit(v, j)).map(v => v[0])))].sort().map(v => HN[v]).join(' and ') : '';
+      return { s, t, raw: from, up: s > 0 && from !== HN[s], gone, ks: [...ks], hot: [...new Set(H.map(x => x[1]))], d: ds.length ? Math.round(ds[0] / n * d.nm) + '–' + Math.round((ds[ds.length - 1] + 1) / n * d.nm) + ' NM' : '' };
+    };
+    /* the line under the HTI lane: which charts are behind the value (links to MET Norway's pictures), when they were issued and when we last checked */
+    const utcT = t => { const d = new Date(t); return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + 'Z'; };
+    const htiWarn = () => {
+      const p = part('hti:' + id), now = Date.now(), old = now - p.t > 10 * M; if (!p.d) return p.err ? ['HTI charts cannot be read, trying again.'] : [];
+      return [p.bad ? 'Last check failed ' + utcT(p.bad) + '. Charts may be out of date.' : old ? 'Last checked ' + utcT(p.t) + ', checking now.' : '', p.d.upd && now - p.d.upd > HOLD ? 'New charts are overdue (normally every 3 h).' : ''].filter(Boolean);
+    };
+    const htiInfo = t => {
+      const p = part('hti:' + id), d = p.d, w = htiWarn();
+      if (!d) return w.map(x => tc(x, 'amb')).join(' ');
+      const url = k => 'https://api.met.no/weatherapi/offshoremaps/1.0/helicoptertriggeredlightningindex?area=' + encodeURIComponent(d.area) + '&time=' + encodeURIComponent(new Date(T0 + k * HOUR).toISOString().replace('.000', ''));
+      return (t ? '<span class="hc">Worst ±1 h, charts ' + t.ks.map(k => `<a href="${url(k)}" target="_blank" rel="noopener"${t.hot.includes(k) ? ' class="hot"' : ''} aria-label="MET Norway HTI chart valid ${utcT(T0 + k * HOUR)}, opens in a new tab">${utcT(T0 + k * HOUR).slice(0, 2)}Z</a>`).join('') + '</span>' : '') + `<span>Issued ${d.upd ? uz(d.upd) : 'unknown'}</span><span>Checked ${utcT(p.t)}</span>` + w.map(x => '<span class="hw">' + tc(x, 'amb') + '</span>').join('');
     };
 
     /* opening hours: lane, details and health of the sources */
@@ -4021,7 +4054,7 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       h += row('fz', 'fz', 'Freezing level', '0°C', area(i => { const m = MD(i); return m && (m.n.fz < 0 ? m.n.top : Math.max(600, m.n.fz)); }, 6500, i => { const m = MD(i); return (m && fC(m.n)) || 'dim'; }) + holes(MD, noM), n++);
       h += `<div class="row ice${big ? ' big' : ''}" style="--i:${n++}"><button class="lab" id="ix" aria-expanded="${big}" aria-label="Icing, show 0 to 10,000 feet">${ic('ice')}<span>Icing<small id="ir">${big ? '0–10k' : '0–5k'} ft</small></span>${TG}</button><div class="trk" id="it">${iceTrk()}</div><div class="rd" id="r-ice"></div></div>`;
       if (HD[id]) {
-        h += `<div class="row ice hti${hbig ? ' big' : ''}" style="--i:${n++}"><button class="lab" id="hx" aria-expanded="${hbig}" aria-label="Helicopter-triggered lightning to ${HD[id]}, show along the route">${ic('hti')}<span>HTI<small class="long">${HD[id]}</small></span>${TG}</button><div class="trk" id="ht">${htiTrk()}</div><div class="rd" id="r-hti"></div></div>`;
+        h += `<div class="row ice hti${hbig ? ' big' : ''}" style="--i:${n++}"><button class="lab" id="hx" aria-expanded="${hbig}" aria-label="Helicopter-triggered lightning to ${HD[id]}, show along the route">${ic('hti')}<span>HTI<small class="long">${HD[id]}</small></span>${TG}</button><div class="trk" id="ht">${htiTrk()}</div><div class="rd" id="r-hti"></div></div><div class="hm" id="hm"></div>`;
       }
       const ae = root.activeElement, act = ae && ae.id, ax = ae && ae.dataset && ae.classList.contains('lab') && ae.dataset.x; htmlOf.clear();
       $b('lanes').innerHTML = h; rot = {}; warnUI();
@@ -4075,10 +4108,14 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       if (m) { read('w2', d3(m.w[0]) + ' ' + m.w[1] + '<u> kt</u>', '', m.w[0], wC(m.w[1])); read('fz', fzT(m.n), nearS(), null, fC(m.n)); const I = iceR(i, 10000), L = big ? I : iceR(i, 5000); read('ice', SN[L.s], (L.h || (I.s ? SN[I.s].toLowerCase() + ' above' : big ? '0–10,000 ft' : '0–5000 ft')) + '<br>' + nearS(), null, L.s ? SC[L.s] : ''); }
       else for (const k of ['w2', 'fz', 'ice']) read(k, mt, '');
       if (HD[id]) {
-        const s = sea(i), t = htiAt(i);
+        const s = sea(i), t = htiAt(i, 12), t0 = htiAt(i);
         if (s) read('sea', s[0].toFixed(1) + ' m', 'from ' + d3(s[1]), s[1], sC(s[0])); else read('sea', part('waves:' + id).d ? 'No data' : missing('waves:' + id), '');
         if (!t) read('hti', part('hti:' + id).d ? 'No chart' : missing('hti:' + id), '');
-        else read('hti', t.s ? chip(HN[t.s], HC[t.s]) : t.t ? chip(t.t === 2 ? 'High thunder' : 'Thunder', TCOL[t.t]) : 'None', t.d ? t.d + '<u> from ' + id + '</u>' + (t.up ? '<br><span class="mo">' + MOON + '</span>chart: ' + t.raw : '') + (t.s && t.t ? '<br>' + chip(t.t === 2 ? 'high thunder' : 'thunder risk', TCOL[t.t]) : '') : '');
+        else {
+          const nm1 = q => (q.s ? HN[q.s] : q.t ? TN[q.t] : 'None'), at = !t0 ? 'no chart at ETA' : nm1(t0) !== nm1(t) ? 'at ETA: ' + nm1(t0) : '';
+          read('hti', t.s ? chip(HN[t.s], HC[t.s]) : t.t ? chip(t.t === 2 ? 'High thunder' : 'Thunder', TCOL[t.t]) : 'None', [t.d ? t.d + '<u> from ' + id + '</u>' : '', t.up ? '<span class="mo">' + MOON + '</span>chart: ' + t.raw : '', t.s && t.t ? chip(t.t === 2 ? 'high thunder' : 'thunder risk', TCOL[t.t]) : '', at, t.gone ? tc('part without chart', 'amb') : ''].filter(Boolean).join('<br>'));
+        }
+        const hm = htiInfo(t); if ($b('hm').dataset.h !== hm) { $b('hm').dataset.h = hm; $b('hm').innerHTML = hm; }
       }
       const nd = [S, ...AL].reduce((a, s) => a + s.g.filter(g => g.off).length, 0), vo = vfr() ? vw(i).b : 0;
       $b('sum').textContent = NAME[id] + (etaSet ? ', ETA ' + clk(eta) : ', ETA not set, at ' + clk(eta)) + ': ' + (vfr() ? VN[RU[id]] + ' ' + (vo < 0 ? mt.toLowerCase() : VB[vo].toUpperCase()) : catT(i)) + (nd ? ', ' + nd + ' disregarded' : '');
@@ -4114,6 +4151,10 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       R.push(['Ceiling', Cap(ch('c', cFc)) + tmp('c', 'ct', cFc) + '.'], ['Visibility', Cap(ch('v', vFc)) + tmp('v', 'vt', vFc) + '.']);
       const q = runs(a, b, j => wx(j).x || ['?']).map((r, k) => (r.v[0] === '?' ? 'no TAF' : words(r.v) || 'no significant weather') + (k ? ' from ' + clk(r.a) : '')).join(', then '), u = runs(a, b, j => wx(j).xt).filter(r => r.v.length).map(r => `${words(r.v)}${r.a > a ? ' from ' + clk(r.a) : ''}${r.b <= b ? ' until ' + clk(r.b) : ''}`).join(', ');
       R.push(['Weather', Cap(q) + (u ? '. Temporarily ' + u : '') + '.']);
+      if (HD[id]) {
+        const t = htiAt(i, bw), hw = htiWarn();
+        R.push(['HTI to ' + HD[id], (!t ? (part('hti:' + id).d ? 'No chart for this time.' : missing('hti:' + id).replace('…', '') + '.') : t.s || t.t ? (t.s ? chip(HN[t.s], HC[t.s]) + (t.up ? ' at night (chart: ' + t.raw + ')' : '') + ', ' + t.d + ' from ' + id + ' along the route.' : '') + (t.t ? (t.s ? ' ' : '') + chip(TN[t.t], TCOL[t.t]) + (t.s ? ' also on the route' : ', ' + t.d + ' from ' + id + ' along the route') + '.' : '') : 'None shown on the charts.') + (t && t.gone ? ' ' + tc('Part of this period has no chart.', 'amb') : '') + (hw.length ? ' ' + tc(hw.join(' '), 'amb') : '')]);
+      }
       R.push([0, 'At ETA ' + clk(eta)]);
       for (const k of NOHRS.has(id) ? [] : ['ad', 'fuel']) {
         const v = svc(id, k, i), d = v.d; if (v.no) { if (k === 'ad') R.push(['Hours', missing('hours').replace('…', '') + '.']); continue; }
@@ -4126,10 +4167,6 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       if (HD[id]) R.push(['Waves', s ? tc(s[0].toFixed(1) + ' m', sC(s[0])) + ' from the ' + dn(s[1]) + '. Highest within 15 NM of ' + HD[id] + '.' : no('waves:' + id)]);
       R.push(['Freezing level', m ? tc(fzT(m.n), fC(m.n)) + ', lowest ' + nearL() + '.' : noM]);
       if (m) { const l = iceR(i, 5000), I = iceR(i, 10000); R.push(['Icing', I.s ? (l.s ? tc(SN[l.s], SC[l.s]) + ' at ' + l.h : 'None at 0–5000 ft') + '. Up to 10,000 ft: ' + tc(SN[I.s].toLowerCase(), SC[I.s]) + ', ' + I.h + '. Worst ' + nearL() + '.' : 'None at 0–10,000 ft ' + nearL() + '.']); } else R.push(['Icing', noM]);
-      if (HD[id]) {
-        const t = htiAt(i);
-        R.push(['HTI to ' + HD[id], !t ? (part('hti:' + id).d ? 'No chart for this time.' : no('hti:' + id)) : t.s || t.t ? (t.s ? chip(HN[t.s], HC[t.s]) + (t.up ? ' at night (chart: ' + t.raw + ')' : '') + ', ' + t.d + ' from ' + id + ' along the route.' : '') + (t.t ? (t.s ? ' ' : '') + chip(TN[t.t], TCOL[t.t]) + (t.s ? ' also on the route' : ', ' + t.d + ' from ' + id + ' along the route') + '.' : '') : 'None shown on the chart.']);
-      }
       $b('dl').innerHTML = R.map(r => (r[0] === 0 ? `<dt class="at">${r[1]}</dt><dd class="at"></dd>` : `<dt>${r[0]}</dt><dd>${r[1]}</dd>`)).join('');
       const iss = S.t && (/\b\d{6}Z\b/.exec(S.t.raw) || [])[0], md = part('model:' + id).d, wv = part('waves:' + id).d, ht = part('hti:' + id).d, hr = part('hours').d;
       $b('src').textContent = 'Times are local. Sources in UTC: ' + [iss ? 'TAF ' + id + ' ' + iss : 'no TAF for ' + id, md && 'MEPS run ' + uz(md.run), HD[id] && wv && wv.upd && 'waves ' + uz(wv.upd), HD[id] && ht && ht.upd && 'HTI charts ' + uz(ht.upd), hr && (hr.src === 'NOTAM' ? 'opening hours NOTAM ' + uz(hr.issued) + ' and ' + hr.revised : 'opening hours ' + hr.revised + ' (public holidays and NOTAM not included)')].filter(Boolean).join(', ') + '. Model, waves and HTI: MET Norway. Supplementary planning information: an official briefing is still required.';
@@ -4197,7 +4234,7 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
       new ResizeObserver(clipH).observe($b('lanes'));
       if (document.fonts) document.fonts.ready.then(() => { fit(); move(); });
     }
-    return { start, sync, paint: () => { if (ready) paint(); }, force: () => { for (const k in st) { st[k].t = 0; st[k].tryAt = 0; } if (ready) ensure(); }, ensure: () => { if (ready) ensure(); }, get state() { return { id, T0, V, N, eta, S, AL, st, RU, alt, htiAt, wx, vw }; } };
+    return { start, sync, wake, paint: () => { if (ready) paint(); }, force: () => { for (const k in st) { st[k].t = 0; st[k].tryAt = 0; } if (ready) ensure(); }, ensure: () => { if (ready) ensure(); }, get state() { return { id, T0, V, N, eta, S, AL, st, RU, alt, htiAt, wx, vw }; } };
   })();
 
 
@@ -4213,7 +4250,9 @@ dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 16px;margin:0}dt
     autoCheck(false);
   }, 30e3);
   window.addEventListener('resize', drawAll);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { syncFlight(); renderAge(); drawAll(); autoCheck(true); bellSync(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { baseBrief.wake(); syncFlight(); renderAge(); drawAll(); autoCheck(true); bellSync(); } });
+  window.addEventListener('pageshow', e => { if (e.persisted) baseBrief.wake(); });
+  window.addEventListener('online', () => baseBrief.wake());
 
   $('tz').textContent = tzLabel(); fillCfg(); renderLegend(); syncFlight(); buildIndex(); render(); loadStationList(); autoCheck(true); bellSync(); baseBrief.start();
   window.__taf = { baseBrief, model, flight, onSlider, pin, ui, disc, inspect, picked, get rules() { return rules; }, setRules, arrangeNorthSouth, arrangeByDistance, get arr() { return arr; }, get mode() { return mode; }, get coords() { return coords; }, openModal, applyRoute, applyClosest, get collapsed() { return collapsed; }, get axis() { return axis; }, get groups() { return groups; }, get custom() { return custom; }, get msa() { return msa; }, get offshore() { return offshore; } }; // for debugging

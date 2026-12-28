@@ -1,7 +1,8 @@
 // /api/brief — weather data for the Base brief at the top of the TAF page. No keys or secrets.
 //   GET /api/brief?part=model&base=ENBR   MEPS, hourly: wind 10 m and 2000 ft, cloud base and visibility at the base; lowest freezing level and worst icing within 5 NM of the LOS route (ENTC: of the airport)
 //   GET /api/brief?part=waves&base=ENBR   highest significant wave height within 15 NM of Holmengrå / Fruholmen (none for ENTC)
-//   GET /api/brief?part=hti&base=ENBR     helicopter-triggered lightning along the LOS route, read from MET Norway's charts (none for ENTC)
+//   GET /api/brief?part=htiset&base=ENBR  which HTI chart set MET Norway has now ({ sig, upd }); small, so the page can ask every 5 min
+//   GET /api/brief?part=hti&base=ENBR     helicopter-triggered lightning along the LOS route, read from MET Norway's charts (none for ENTC); &v=<sig> asks for one set and is cached for as long as that set is current
 //   GET /api/brief?part=hours             aerodrome and Jet A-1 hours (NOTAM + AIP) of the bases and the Bergen alternates, with the health of each source
 // All times are epoch ms (UTC). Each part is fetched and cached on its own, so one source that is down never blocks the others.
 // An error is answered with 502 and never cached.
@@ -180,14 +181,16 @@ export function routeCells(base) {                  // 2.5 NM cells along the ro
   const { area, wp } = ROUTE[base], cum = [0];
   for (let i = 1; i < wp.length; i++) cum.push(cum[i - 1] + nm(wp[i - 1].slice(1), wp[i].slice(1)));
   const len = cum[cum.length - 1], n = Math.round(len / 2.5), at = d => { let i = 1; while (i < cum.length - 1 && cum[i] < d) i++; const f = (d - cum[i - 1]) / (cum[i] - cum[i - 1]); return [wp[i - 1][1] + (wp[i][1] - wp[i - 1][1]) * f, wp[i - 1][2] + (wp[i][2] - wp[i - 1][2]) * f]; };
-  const pts = Array.from({ length: n * 4 + 1 }, (_, k) => chartXY(area, ...at(len * k / (n * 4)))), rad = 5 * 1.852 * Math.hypot(FIT[area][0], FIT[area][1]);
-  return { area, len, wp: wp.map((w, i) => [w[0], Math.round(cum[i] * 10) / 10]), cells: Array.from({ length: n }, (_, c) => pts.slice(c * 4, c * 4 + 5)), rad };
+  // The scale of a polar stereographic map grows away from the pole: 2 / (1 + sin latitude). Without it 5 NM on the chart is only about 4.7 NM at Bergen.
+  const pxNM = la => 1.852 * Math.hypot(FIT[area][0], FIT[area][1]) * 2 / (1 + Math.sin(la * Math.PI / 180));
+  const pts = Array.from({ length: n * 4 + 1 }, (_, k) => { const q = at(len * k / (n * 4)); return [...chartXY(area, ...q), 5 * pxNM(q[0])]; });         // x, y and the 5 NM radius in pixels
+  return { area, len, wp: wp.map((w, i) => [w[0], Math.round(cum[i] * 10) / 10]), cells: Array.from({ length: n }, (_, c) => pts.slice(c * 4, c * 4 + 5)) };
 }
 export function readRoute(img, rt) {
   return rt.cells.map(ps => {
-    let g = 0, t = 0; const r2 = rt.rad * rt.rad, xs = ps.map(p => p[0]), ys = ps.map(p => p[1]);
-    for (let y = Math.floor(Math.min(...ys) - rt.rad); y <= Math.max(...ys) + rt.rad; y++) for (let x = Math.floor(Math.min(...xs) - rt.rad); x <= Math.max(...xs) + rt.rad; x++) {
-      if (!ps.some(p => (x - p[0]) ** 2 + (y - p[1]) ** 2 <= r2)) continue;
+    let g = 0, t = 0; const rad = Math.max(...ps.map(p => p[2])), xs = ps.map(p => p[0]), ys = ps.map(p => p[1]);
+    for (let y = Math.floor(Math.min(...ys) - rad); y <= Math.max(...ys) + rad; y++) for (let x = Math.floor(Math.min(...xs) - rad); x <= Math.max(...xs) + rad; x++) {
+      if (!ps.some(p => (x - p[0]) ** 2 + (y - p[1]) ** 2 <= p[2] * p[2])) continue;
       const o = (y * img.w + x) * img.ch, R = img.px[o], G = img.px[o + 1], B = img.px[o + 2];
       const k = HTI_COL.findIndex(c => Math.abs(R - c[0]) <= 24 && Math.abs(G - c[1]) <= 24 && Math.abs(B - c[2]) <= 24);
       if (k >= 3) t = Math.max(t, k - 2); else if (k >= 0) g = Math.max(g, k + 1);
@@ -195,22 +198,46 @@ export function readRoute(img, rt) {
     return [g, t];
   });
 }
-async function hti(base, now) {
-  const rt = routeCells(base), t0 = Math.floor(now / H) * H;
-  const list = (await (await get('https://api.met.no/weatherapi/offshoremaps/1.0/available.json?type=helicoptertriggeredlightningindex', 12000)).json())
-    .filter(c => c.params && c.params.area === rt.area && Date.parse(c.params.time) >= t0 && Date.parse(c.params.time) <= t0 + HOURS * H).sort((a, b) => (a.params.time < b.params.time ? -1 : 1));
+// The list of charts is asked for at most once a minute. A chart is downloaded once per issue (its "updated" time), and once more
+// when the issue is 30 min old, in case MET Norway still served the old picture just after the list changed.
+const SETTLE = 30 * 60e3, CHART = 'https://api.met.no/weatherapi/offshoremaps/1.0/';
+const charts = new Map();
+let avail = null;
+async function htiList(now) {
+  if (!avail || now - avail.t > 60e3) {
+    const a = { t: now, p: get(CHART + 'available.json?type=helicoptertriggeredlightningindex', 12000).then(r => r.json()) };
+    avail = a; a.p.catch(() => { if (avail === a) avail = null; });
+  }
+  return { at: avail.t, all: await avail.p };
+}
+export function htiSetOf(all, area, now) {          // the charts to read, the newest "updated" and a signature that changes only when MET Norway issues something new
+  const L = all.filter(c => c.params && c.params.area === area).map(c => ({ t: Date.parse(c.params.time), u: Date.parse(c.updated) || 0 })).filter(c => c.t).sort((a, b) => a.t - b.t);
+  const t0 = Math.floor(now / H) * H, list = L.filter(c => c.t >= t0 && c.t <= t0 + HOURS * H), upd = Math.max(0, ...L.map(c => c.u));
   if (!list.length) throw new Error('HTI: no charts');
+  let k = 2166136261; for (const ch of L.filter(c => c.t >= upd).map(c => c.t + '@' + c.u).join()) k = Math.imul(k ^ ch.charCodeAt(0), 16777619) >>> 0;      // hours that run out do not change it
+  return { list, upd: upd || null, sig: upd.toString(36) + '-' + k.toString(36) };
+}
+async function htiset(base, now) {
+  const { at, all } = await htiList(now), { upd, sig } = htiSetOf(all, ROUTE[base].area, now);
+  return { sig, upd, checked: at };
+}
+async function hti(base, now) {
+  const rt = routeCells(base), { at, all } = await htiList(now), { list, upd, sig } = htiSetOf(all, rt.area, now), use = new Set();
   const h = await pool(list, 5, async c => {
-    const iso = new Date(Date.parse(c.params.time)).toISOString().replace('.000', '');
+    const key = [base, c.t, c.u].join(), old = charts.get(key); use.add(key);
+    if (old && (old.t >= c.u + SETTLE || now - old.t < 300e3)) return [c.t, old.v, null, old.t >= c.u + SETTLE];
     try {
-      const img = decodePNG(Buffer.from(await (await get(`https://api.met.no/weatherapi/offshoremaps/1.0/helicoptertriggeredlightningindex?area=${rt.area}&time=${encodeURIComponent(iso)}`, 15000)).arrayBuffer()));
-      if (img.w !== 1300 || img.h !== 1300 || !marksOK(img, rt.area)) return [Date.parse(iso), null, 'layout'];
-      return [Date.parse(iso), readRoute(img, rt)];
-    } catch (e) { return [Date.parse(iso), null, 'fetch']; }
+      const iso = new Date(c.t).toISOString().replace('.000', '');
+      const img = decodePNG(Buffer.from(await (await get(`${CHART}helicoptertriggeredlightningindex?area=${rt.area}&time=${encodeURIComponent(iso)}`, 15000)).arrayBuffer()));
+      if (img.w !== 1300 || img.h !== 1300 || !marksOK(img, rt.area)) return [c.t, null, 'layout'];
+      const v = readRoute(img, rt); charts.set(key, { t: now, v });
+      return [c.t, v, null, now >= c.u + SETTLE];
+    } catch (e) { return [c.t, null, 'fetch']; }
   });
+  for (const k of charts.keys()) if (k.startsWith(base) && !use.has(k)) charts.delete(k);
   if (h.some(x => x[2] === 'layout')) throw new Error('HTI: the chart layout has changed');   // never guess from a chart that does not fit
   if (!h.some(x => x[1])) throw new Error('HTI: no chart could be read');
-  return { upd: Math.max(...list.map(c => Date.parse(c.updated) || 0)) || null, nm: Math.round(rt.len * 10) / 10, wp: rt.wp, h: h.map(x => x.slice(0, 2)) };
+  return { sig, upd, checked: at, area: rt.area, final: h.every(x => x[1] && x[3]), nm: Math.round(rt.len * 10) / 10, wp: rt.wp, h: h.map(x => x.slice(0, 2)) };
 }
 
 /* ---------- opening and fuel hours (NOTAM service of the calculator repo, or its AIP file; read only) ---------- */
@@ -288,10 +315,10 @@ async function hours(now) {
 }
 
 /* ---------- handler ---------- */
-const PARTS = { model: { ttl: 1200, swr: 7200, bases: GRID, f: model }, waves: { ttl: 1800, bases: SEA, f: waves }, hti: { ttl: 900, bases: ROUTE, f: hti }, hours: { ttl: 900, f: (b, now) => hours(now) } };
+const PARTS = { model: { ttl: 1200, swr: 7200, bases: GRID, f: model }, waves: { ttl: 1800, bases: SEA, f: waves }, hti: { ttl: 60, swr: 0, bases: ROUTE, f: hti }, htiset: { ttl: 60, swr: 0, bases: ROUTE, f: htiset }, hours: { ttl: 900, f: (b, now) => hours(now) } };
 export default async function handler(req, res) {
   const part = String(req.query.part || ''), base = String(req.query.base || '').toUpperCase(), P = Object.hasOwn(PARTS, part) ? PARTS[part] : null;
-  if (!P || (P.bases && !Object.hasOwn(P.bases, base))) { res.setHeader('Cache-Control', 'no-store'); return res.status(400).json({ error: 'Use ?part=model|waves|hti|hours and &base=ENBR|ENTC|ENHF' }); }
+  if (!P || (P.bases && !Object.hasOwn(P.bases, base))) { res.setHeader('Cache-Control', 'no-store'); return res.status(400).json({ error: 'Use ?part=model|waves|htiset|hti|hours and &base=ENBR|ENTC|ENHF' }); }
   const now = Date.now(), key = part + (P.bases ? ':' + base : ''), hour = Math.floor(now / H);
   try {
     let c = mem.get(key);
@@ -299,7 +326,10 @@ export default async function handler(req, res) {
       if (!inflight.has(key)) inflight.set(key, P.f(base, now).then(data => { const v = { t: now, hour, data }; mem.set(key, v); return v; }).finally(() => inflight.delete(key)));
       c = await inflight.get(key);
     }
-    res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${c.data.down ? 120 : P.ttl}, stale-while-revalidate=${c.data.down ? 60 : P.swr || P.ttl}`);
+    // HTI is never served stale. One finished chart set (&v=<its signature>) cannot change any more, so that answer may be kept.
+    const v = part === 'hti' ? req.query.v : null;
+    if (P.swr === 0) res.setHeader('Cache-Control', v && v !== c.data.sig ? 'no-store' : `public, max-age=0, s-maxage=${v && c.data.final ? 3 * 3600 : P.ttl}`);
+    else res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${c.data.down ? 120 : P.ttl}, stale-while-revalidate=${c.data.down ? 60 : P.swr || P.ttl}`);
     return res.status(200).json({ part, base: P.bases ? base : undefined, fetchedAt: c.t, ...c.data });
   } catch (e) {
     res.setHeader('Cache-Control', 'no-store');

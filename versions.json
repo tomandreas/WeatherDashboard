@@ -1,7 +1,7 @@
 {
  "files": {
   "index.html": {
-   "current": 35,
+   "current": 36,
    "versions": [
     {
      "v": 1,
@@ -325,6 +325,15 @@
      "note": "Dashboard 1.35 / TAF Timeline v1.37: Base brief: opening hours sources moved into \"Explanation and colours\", whose header shows the status; red warning triangle there and in the top line when a source fails; base and minima switches in the page switch design (Police before MPT). WxWindow unchanged.",
      "bytes": 4633924,
      "sha": "a2e297af8f39ec17b4ebbccfeeb28ff07faf3a20951e619fda972477b255f5e9"
+    },
+    {
+     "v": 36,
+     "label": "1.36",
+     "file": "versions/index.v36.html",
+     "archived": "2026-12-28",
+     "note": "Dashboard 1.36 / TAF Timeline v1.38: Base brief HTI: MET Norway's chart list checked every 5 min and when the app is opened again, charts read only when a new set is issued; row under the lane with links to the charts, issue time and last check, amber when a check fails or a set is overdue; value is the worst at ETA ±1 h; true 5 NM. api/brief.js: new part=htiset, HTI never served stale. WxWindow unchanged.",
+     "bytes": 4639213,
+     "sha": "b2d5ec9be87011582bb40f8de9738626d632e90f89bf33258cf1124b1ec642bc"
     }
    ]
   },
