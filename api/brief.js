@@ -283,7 +283,7 @@ async function hours(now) {
   } catch (e) { down = String(e.message || e).replace(/https?:\S+/g, '').slice(0, 120); console.warn('aw169-hours: ' + down); }
   const d = lastSet, health = d && { run: d.lastRun, runOk: !!d.lastRunOk, runWhy: String(d.lastRunWhy || '').slice(0, 200), src: d.health || {} };
   if (d && now - d.fetched <= MAXAGE) return { src: 'NOTAM', down, health, issued: d.issued, got: d.fetched, revised: String((d.aip && d.aip.revised) || '').slice(0, 40), aipAt: Date.parse(d.aip && d.aip.fetched) || null, ...fromWorker(d, now) };
-  const j = await (await get('https://raw.githubusercontent.com/tomandreas/Airlift-AW169Calculator/main/data/ops_hours.json', 10000)).json();
+  const j = await (await get('https://aw169calculator.vercel.app/data/ops_hours.json', 10000)).json();
   return { src: 'AIP', down, health, issued: null, got: d ? d.fetched : null, revised: String(j.revised || '').slice(0, 40), aipAt: Date.parse(j.fetched) || null, ...fromAip(j.fields, now) };
 }
 
