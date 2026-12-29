@@ -1,6 +1,6 @@
 // /api/brief — weather data for the Base brief at the top of the TAF page. No keys or secrets.
 //   GET /api/brief?part=model&base=ENBR   MEPS, hourly: wind 10 m and 2000 ft, cloud base and visibility at the base; lowest freezing level and worst icing within 5 NM of the LOS route (ENTC: of the airport)
-//   GET /api/brief?part=waves&base=ENBR   highest significant wave height within 15 NM of Holmengrå / Fruholmen (none for ENTC)
+//   GET /api/brief?part=waves&base=ENBR   significant wave height: ENBR highest and average within 5 NM of Holmengrå and Fedje vest, ENHF highest within 15 NM of Fruholmen (none for ENTC); h = [time, highest, direction, average (ENBR only)]
 //   GET /api/brief?part=hti&base=ENBR     helicopter-triggered lightning along the LOS route, read from MET Norway's charts (none for ENTC)
 //   GET /api/brief?part=hours             aerodrome and Jet A-1 hours (NOTAM + AIP) of the bases and the Bergen alternates, with the health of each source
 // All times are epoch ms (UTC). Each part is fetched and cached on its own, so one source that is down never blocks the others.
@@ -109,18 +109,38 @@ async function model(base, now) {
 }
 
 /* ---------- waves (api.met.no oceanforecast) ---------- */
-const SEA = { ENBR: [60.85, 4.4316], ENHF: [71.092, 23.45] };
-async function waves(base) {
-  const [la, lo] = SEA[base], pts = [[la, lo]];
-  for (const [r, k] of [[7, 6], [14, 10]]) for (let i = 0; i < k; i++) { const b = 2 * Math.PI * i / k; pts.push([la + r / 60 * Math.cos(b), lo + r / 60 * Math.sin(b) / Math.cos(la * Math.PI / 180)]); }
-  const rs = (await pool(pts, 6, p => get(`https://api.met.no/weatherapi/oceanforecast/2.0/complete?lat=${p[0].toFixed(3)}&lon=${p[1].toFixed(3)}`, 15000).then(r => r.json()).then(j => j.properties).catch(() => null))).filter(p => p && p.timeseries && p.timeseries.length);
-  if (rs.length < 9) throw new Error('Waves: only ' + rs.length + ' of ' + pts.length + ' points answered');
+// Significant wave height (MET Norway: average of the highest third of the waves). Keep [1] = highest: the iPhone widget reads it.
+const SEA = { ENBR: [[60.85, 4.4316], [60.7667, 4.465]], ENHF: [[71.092, 23.45]] };       // Holmengrå and Fedje vest; Fruholmen
+const RAD = Math.PI / 180;
+export function seaPoints(base) {
+  const P = SEA[base], [la, lo] = P[0];
+  if (P.length === 1) {                             // the point itself, 6 points at 7 NM and 10 at 14 NM
+    const pts = [[la, lo]];
+    for (const [r, k] of [[7, 6], [14, 10]]) for (let i = 0; i < k; i++) { const b = 2 * Math.PI * i / k; pts.push([la + r / 60 * Math.cos(b), lo + r / 60 * Math.sin(b) / Math.cos(la * RAD)]); }
+    return pts;
+  }
+  // a band: every point of a 2.5 NM grid within 5 NM of one of the two stations (17 points; 81 points gave the same average within 0.02 m)
+  const m = [(la + P[1][0]) / 2, (lo + P[1][1]) / 2], far = (p, q) => Math.hypot((q[0] - p[0]) * 60, (q[1] - p[1]) * 60 * Math.cos((p[0] + q[0]) / 2 * RAD)), pts = [];
+  for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const p = [m[0] + y * 2.5 / 60, m[1] + x * 2.5 / 60 / Math.cos(m[0] * RAD)]; if (P.some(q => far(p, q) <= 5)) pts.push(p); }
+  return pts;
+}
+export function seaHours(rs, band, min) {           // band: average, highest and mean direction per hour, only from hours with at least `min` points
   const by = new Map();
   for (const p of rs) for (const t of p.timeseries) {
-    const d = t.data.instant.details, h = d.sea_surface_wave_height, k = Date.parse(t.time);
-    if (Number.isFinite(h) && (!by.has(k) || h > by.get(k)[1])) by.set(k, [k, h, Math.round(d.sea_surface_wave_from_direction)]);
+    const d = t.data.instant.details, h = d.sea_surface_wave_height, w = d.sea_surface_wave_from_direction, k = Date.parse(t.time);
+    if (!Number.isFinite(h)) continue;
+    const o = by.get(k) || { n: 0, sum: 0, hi: -1, dir: null, x: 0, y: 0 }; by.set(k, o);
+    o.n++; o.sum += h; if (h > o.hi) { o.hi = h; o.dir = Math.round(w); }
+    if (Number.isFinite(w)) { o.x += Math.sin(w * RAD); o.y += Math.cos(w * RAD); }
   }
-  const h = [...by.values()].sort((a, b) => a[0] - b[0]).slice(0, HOURS + 3);
+  return [...by].sort((a, b) => a[0] - b[0]).filter(([, o]) => !band || o.n >= min)
+    .map(([k, o]) => (band ? [k, o.hi, Math.round(Math.atan2(o.x, o.y) / RAD + 360) % 360, Math.round(o.sum / o.n * 100) / 100] : [k, o.hi, o.dir])).slice(0, HOURS + 3);
+}
+async function waves(base) {
+  const pts = seaPoints(base), band = SEA[base].length > 1, min = band ? 14 : 9;
+  const rs = (await pool(pts, 6, p => get(`https://api.met.no/weatherapi/oceanforecast/2.0/complete?lat=${p[0].toFixed(3)}&lon=${p[1].toFixed(3)}`, 15000).then(r => r.json()).then(j => j.properties).catch(() => null))).filter(p => p && p.timeseries && p.timeseries.length);
+  if (rs.length < min) throw new Error('Waves: only ' + rs.length + ' of ' + pts.length + ' points answered');
+  const h = seaHours(rs, band, min);
   if (!h.length) throw new Error('Waves: no data');
   return { upd: Date.parse(rs[0].meta.updated_at) || null, points: rs.length, h };
 }
