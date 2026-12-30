@@ -201,7 +201,8 @@ export function routeCells(base) {                  // 2.5 NM cells along the ro
   for (let i = 1; i < wp.length; i++) cum.push(cum[i - 1] + nm(wp[i - 1].slice(1), wp[i].slice(1)));
   const len = cum[cum.length - 1], n = Math.round(len / 2.5), at = d => { let i = 1; while (i < cum.length - 1 && cum[i] < d) i++; const f = (d - cum[i - 1]) / (cum[i] - cum[i - 1]); return [wp[i - 1][1] + (wp[i][1] - wp[i - 1][1]) * f, wp[i - 1][2] + (wp[i][2] - wp[i - 1][2]) * f]; };
   const pts = Array.from({ length: n * 4 + 1 }, (_, k) => chartXY(area, ...at(len * k / (n * 4)))), rad = 5 * 1.852 * Math.hypot(FIT[area][0], FIT[area][1]);
-  return { area, len, wp: wp.map((w, i) => [w[0], Math.round(cum[i] * 10) / 10]), cells: Array.from({ length: n }, (_, c) => pts.slice(c * 4, c * 4 + 5)), rad };
+  return { area, len, wp: wp.map((w, i) => [w[0], Math.round(cum[i] * 10) / 10]), cells: Array.from({ length: n }, (_, c) => pts.slice(c * 4, c * 4 + 5)), rad,
+    map: { area, rad: Math.round(rad * 10) / 10, xy: wp.map(w => chartXY(area, w[1], w[2]).map(v => Math.round(v * 10) / 10)) } };     // for the Map button: where the page draws the route (chart pixels)
 }
 export function readRoute(img, rt) {
   return rt.cells.map(ps => {
@@ -230,7 +231,7 @@ async function hti(base, now) {
   });
   if (h.some(x => x[2] === 'layout')) throw new Error('HTI: the chart layout has changed');   // never guess from a chart that does not fit
   if (!h.some(x => x[1])) throw new Error('HTI: no chart could be read');
-  return { upd: Math.max(...list.map(c => Date.parse(c.updated) || 0)) || null, nm: Math.round(rt.len * 10) / 10, wp: rt.wp, h: h.map(x => x.slice(0, 2)) };
+  return { upd: Math.max(...list.map(c => Date.parse(c.updated) || 0)) || null, nm: Math.round(rt.len * 10) / 10, wp: rt.wp, map: rt.map, h: h.map(x => x.slice(0, 2)) };
 }
 
 /* ---------- opening and fuel hours (NOTAM service of the calculator repo, or its AIP file; read only) ---------- */
