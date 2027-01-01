@@ -1,2 +1,4 @@
 # The archive copies stay in git (GitHub and Legion). Nothing on the site reads them, and uploading them with every push filled Vercel's storage (2027-01-01).
 /versions
+# Notes are for the repo only; they were readable by anyone on the site (2027-01-01).
+*.md
