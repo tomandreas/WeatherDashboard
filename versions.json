@@ -1,7 +1,7 @@
 {
  "files": {
   "index.html": {
-   "current": 38,
+   "current": 39,
    "versions": [
     {
      "v": 1,
@@ -343,6 +343,15 @@
      "note": "Dashboard 1.38 / TAF Timeline v1.40: Base brief HTI Map button (Bergen, Hammerfest): MET Norway's own chart zoomed in on the LOS route with the 5 NM outline, date and local time, for the chart hour at the ETA line; night note in Norwegian. HTI lane unchanged. api/brief.js: hti answer has a new field map (chart area, route and radius in chart pixels).",
      "bytes": 4641661,
      "sha": "e4f7984368b7343e0344a4171d8df4726b494c272813687b9db56a9ca688553c"
+    },
+    {
+     "v": 39,
+     "label": "1.39",
+     "file": "versions/index.v39.html",
+     "archived": "2027-01-01",
+     "note": "Dashboard 1.39 / TAF Timeline v1.41: api/wx.js asks NOAA and MET Norway for every Norwegian aerodrome and uses the newest TAF and the newest METAR, each on its own (NOAA had missed the ENBR amendment 011252Z); either source can fail alone. The METAR line shows its source. One IFR/VFR switch for the cards and the Base brief, at the very top of TAF Timeline; IFR also for Tromsø and Hammerfest (no alternate list there).",
+     "bytes": 4640605,
+     "sha": "d989f5e7ff3049285ebca59844acf0a8621ac77c9d71cc3ce22f08e89a92771a"
     }
    ]
   },
