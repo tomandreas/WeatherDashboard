@@ -235,7 +235,7 @@ async function hti(base, now) {
 }
 
 /* ---------- opening and fuel hours (NOTAM service of the calculator repo, or its AIP file; read only) ---------- */
-const ADS = ['ENBR', 'ENTC', 'ENHF', 'ENSO', 'ENHD', 'ENZV', 'ENFL', 'ENAL', 'ENKB'];
+const ADS = ['ENBR', 'ENTC', 'ENHF', 'ENSO', 'ENHD', 'ENZV', 'ENFL', 'ENAL', 'ENKB', 'ENEV', 'ENDU', 'ENAT'];
 const DAY = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'], DN = DAY.join('|');
 // "MON - FRI: 0500 - 1835 (0400 - 1735), SAT: CLOSED": UTC, winter first, summer time in brackets. Returns 7 lists (Mon..Sun) of [from, to] minutes, or null when it cannot be read.
 export function parseHours(txt, summer) {

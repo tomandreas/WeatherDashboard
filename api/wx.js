@@ -3,12 +3,16 @@
 //   GET /api/wx?list=NO         → { stations: [{ id, name, taf, lat, lon }], withPositions }  (Norwegian METAR/TAF stations; lat/lon are null if NOAA gives none)
 // Decoding happens in the page, so every source goes through the same parser.
 
+export const config = { maxDuration: 30 };
+
 const AWC = 'https://aviationweather.gov/api/data';
 const MET = 'https://api.met.no/weatherapi/tafmetar/1.0';
 // MET Norway requires an identifying User-Agent with contact info.
 // Set MET_USER_AGENT in Vercel → Settings → Environment Variables.
 const UA = process.env.MET_USER_AGENT || 'TAF-Timeline/1.0 (contact: set MET_USER_AGENT)';
 
+const NOAA_SHORT = 3000, NOAA_MAX = 15000;   // how long to wait for NOAA: when MET Norway has everything / when it has not
+const names = new Map();                     // aerodrome names come from NOAA only: kept for answers where it is late
 const cache = new Map(); // per-instance memory cache: key → { t, data }
 function cached(key, maxAgeMs) {
   const c = cache.get(key);
@@ -17,7 +21,7 @@ function cached(key, maxAgeMs) {
 function store(key, data) { cache.set(key, { t: Date.now(), data }); return data; }
 
 async function getJSON(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(7000) });
+  const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(NOAA_MAX) });
   if (r.status === 204) return [];
   if (!r.ok) throw new Error(url + ' → HTTP ' + r.status);
   const txt = await r.text();
@@ -59,15 +63,14 @@ function newestPerStation(txt, prefix, now) {
   return out;
 }
 const body = raw => String(raw || '').replace(/=/g, ' ').replace(/^(?:\s*(?:TAF|METAR|SPECI|AMD|COR)\b)+/, '').replace(/\s+/g, ' ').trim();
-// Is MET Norway's report newer than NOAA's? Same time and same text: no (NOAA keeps the AMD/COR label).
-// Same time, other text: a NOAA correction MET Norway has not sent yet stays; otherwise MET Norway's last version counts.
-function metIsNewer(met, raw, t) {
-  if (!met) return false;
-  if (!raw || t == null) return true;
-  if (met.t !== t) return met.t > t;
+// Use NOAA's report instead of MET Norway's? Only when it is later, or a correction with the same time that MET Norway does not have.
+function noaaIsNewer(met, raw, t) {
+  if (!raw) return false;
+  if (!met) return true;
+  if (t == null) return false;
+  if (met.t !== t) return t > met.t;
   const b = body(raw);
-  if (b === body(met.raw)) return false;
-  return met.older.some(o => body(o) === b) || !/\bCOR\b/.test(raw);
+  return /\bCOR\b/.test(raw) && ![met.raw, ...met.older].some(o => body(o) === b);
 }
 const cleanName = n => (n ? String(n).replace(/,\s*[A-Z0-9]{1,3},\s*[A-Z]{2}$/, '').replace(/,\s*[A-Z]{2}$/, '') : null);
 const epoch = v => (v == null ? null : typeof v === 'number' ? (v < 1e12 ? v * 1000 : v) : Date.parse(v) || null);
@@ -88,14 +91,8 @@ function tafEnd(raw, ref) {
 }
 const tafExpired = (raw, ref, now) => { const e = tafEnd(raw, ref || now); return e != null && e <= now; };
 
-// A failed request goes into `errors`; the other one (TAF or METAR) is still used.
-async function fromNOAA(ids, errors) {
-  const q = encodeURIComponent(ids.join(','));
-  const miss = e => { errors.push(String(e.message || e)); return []; };
-  const [tafs, metars] = await Promise.all([
-    getJSON(`${AWC}/taf?ids=${q}&format=json`).catch(miss),
-    getJSON(`${AWC}/metar?ids=${q}&format=json`).catch(miss)
-  ]);
+// `tafs` and `metars` are NOAA's rows; null = not answered in time or failed.
+function fromNOAA(tafs, metars) {
   const out = {};
   for (const t of tafs || []) {
     const id = t.icaoId;
@@ -128,6 +125,8 @@ async function fromMET(ids, errors, now) {
   ]);
   return { taf, metar };
 }
+
+const inTime = (p, ms) => { let t; return Promise.race([p, new Promise(r => { t = setTimeout(r, ms, null); })]).finally(() => clearTimeout(t)); };
 
 async function stationList() {
   const hit = cached('list:NO2', 24 * 3600e3);
@@ -166,20 +165,22 @@ export default async function handler(req, res) {
     const hit = cached(key, 60e3);
     if (hit) { res.setHeader('Cache-Control', 's-maxage=60'); return res.status(200).json(hit); }
 
-    // Norwegian aerodromes: always ask both and use the newest TAF and the newest METAR, each on its own. NOAA does not
-    // always get an amended TAF (ENBR 2027-01-01). Others: NOAA only.
-    const errors = [], now = Date.now(), nor = uniq.filter(id => id.startsWith('EN'));
-    const [stations, met] = await Promise.all([fromNOAA(uniq, errors), nor.length ? fromMET(nor, errors, now) : null]);
-    for (const id of nor) {
+    // MET Norway first, for every aerodrome (it also has those outside Norway). NOAA is asked at the same time and used when
+    // it is newer or MET Norway has nothing: one source can miss an amendment (NOAA did, ENBR 2027-01-01).
+    const errors = [], now = Date.now(), q = encodeURIComponent(uniq.join(','));
+    const noaa = ['taf', 'metar'].map(k => getJSON(`${AWC}/${k}?ids=${q}&format=json`).catch(e => { errors.push('NOAA ' + k + ': ' + String(e.message || e)); return null; }));
+    const met = await fromMET(uniq, errors, now);
+    const full = met.taf && met.metar && uniq.every(id => met.taf[id] && met.metar[id]);
+    const wait = full ? Math.max(0, NOAA_SHORT - (Date.now() - now)) : NOAA_MAX;
+    const stations = fromNOAA(...await Promise.all(noaa.map(p => inTime(p, wait))));
+    for (const id of uniq) {
       const s = stations[id] || {}, mt = met.taf && met.taf[id], mm = met.metar && met.metar[id];
-      const noaaT = s.taf ? stampMs(s.taf, now) ?? s.tafIssue : null;
       const metOut = mt && tafExpired(mt.raw, mt.t, now), noaaOut = s.taf && tafExpired(s.taf, s.tafIssue, now);
-      if (mt && (noaaOut && !metOut ? true : metOut && s.taf && !noaaOut ? false : metIsNewer(mt, s.taf, noaaT))) {
-        s.taf = mt.raw + '='; s.tafIssue = mt.t; s.source = 'MET Norway';
-      } else if (s.taf && !met.taf) s.source = 'NOAA only, MET Norway not reached';
-      if (metIsNewer(mm, s.metar, s.metar ? stampMs(s.metar, now) ?? s.metarTime : null)) {
-        s.metar = mm.raw + '='; s.metarTime = mm.t; s.metarSource = 'MET Norway';
-      }
+      const useNoaa = s.taf && (!mt || (metOut !== noaaOut ? metOut : noaaIsNewer(mt, s.taf, stampMs(s.taf, now) ?? s.tafIssue)));
+      if (mt && !useNoaa) { s.taf = mt.raw; s.tafIssue = mt.t; s.source = 'MET Norway'; }
+      else if (s.taf && !met.taf) s.source = 'NOAA only, MET Norway not reached';
+      if (mm && !noaaIsNewer(mm, s.metar, s.metar ? stampMs(s.metar, now) ?? s.metarTime : null)) { s.metar = mm.raw; s.metarTime = mm.t; s.metarSource = 'MET Norway'; }
+      if (s.name) names.set(id, s.name); else if (names.has(id)) s.name = names.get(id);
       if (s.taf || s.metar) stations[id] = s;
     }
     if (errors.length && !Object.keys(stations).length) {

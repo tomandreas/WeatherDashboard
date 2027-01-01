@@ -1,7 +1,7 @@
 {
  "files": {
   "index.html": {
-   "current": 39,
+   "current": 40,
    "versions": [
     {
      "v": 1,
@@ -352,6 +352,15 @@
      "note": "Dashboard 1.39 / TAF Timeline v1.41: api/wx.js asks NOAA and MET Norway for every Norwegian aerodrome and uses the newest TAF and the newest METAR, each on its own (NOAA had missed the ENBR amendment 011252Z); either source can fail alone. The METAR line shows its source. One IFR/VFR switch for the cards and the Base brief, at the very top of TAF Timeline; IFR also for Tromsø and Hammerfest (no alternate list there).",
      "bytes": 4640605,
      "sha": "d989f5e7ff3049285ebca59844acf0a8621ac77c9d71cc3ce22f08e89a92771a"
+    },
+    {
+     "v": 40,
+     "label": "1.40",
+     "file": "versions/index.v40.html",
+     "archived": "2027-01-01",
+     "note": "Dashboard 1.40 / TAF Timeline v1.42: api/wx.js: MET Norway is the main source for every aerodrome, NOAA is asked at the same time and used when newer or when MET Norway has nothing (waits 3 s for it, up to 15 s when needed). Base brief IFR alternates for Hammerfest (ENAT) and Tromsø (ENEV, ENDU). HTI Map button text in the accent colour.",
+     "bytes": 4640453,
+     "sha": "e0156f2275ca9866f32d3cbd274917dd0d37a66cdf2605bfa3894c3308a644f9"
     }
    ]
   },
